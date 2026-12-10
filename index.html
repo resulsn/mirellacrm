@@ -1,0 +1,3643 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mirella CRM">
+<meta name="theme-color" content="#ede6de">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<link rel="icon" href="./icon.png">
+<title>Mirella CRM</title>
+<style>
+:root {
+  --bg-color: #f8f5f1;
+  --card-bg: #ffffff;
+  --header-bg: #ede6de;
+  --primary: #86634d;
+  --primary-hover: #6e4f3c;
+  --text-main: #433830;
+  --text-muted: #847569;
+  --border: #e3d8cc;
+  --accent-gold: #c29e57;
+  --shadow: 0 3px 12px rgba(67, 56, 48, 0.06);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: var(--bg-color);
+  color: var(--text-main);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  background: var(--header-bg);
+  padding: calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-left)) 12px max(14px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  width: 100%;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+header img {
+  height: 42px;
+  max-width: min(240px, 75vw);
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+nav#h {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  max-width: 560px;
+}
+
+#r {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.hdr-tools-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+
+.version-badge-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+/* Desktop & iPad (> 640px): Backup & Sperren neatly docked at bottom-right of screen */
+.hdr-actions {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  padding: 7px 10px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 20px rgba(67, 56, 48, 0.14);
+}
+
+/* iPhone (<= 640px): Backup & Sperren on left, Refresh arrow & Status pill on right */
+@media (max-width: 640px) {
+  .hdr-tools-row {
+    justify-content: space-between;
+  }
+  .hdr-actions {
+    position: static;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    margin-left: 0;
+    order: 1;
+  }
+  .version-badge-group {
+    margin-left: auto;
+    order: 2;
+  }
+}
+
+.user-drag-row {
+  cursor: grab;
+  transition: background 0.15s ease;
+}
+.user-drag-row:active {
+  cursor: grabbing;
+}
+.user-drag-row.drag-over-row {
+  background: #f5ede3 !important;
+  outline: 2px dashed var(--primary);
+}
+.drag-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 16px;
+  padding: 2px 6px;
+  user-select: none;
+}
+
+.nav-btn {
+  background: rgba(255,255,255,0.86);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: none;
+  min-height: 40px;
+  width: 100%;
+}
+
+.nav-btn:hover, .nav-btn.active-nav {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.search-box-container {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 560px;
+}
+
+#q {
+  width: 100%;
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: #fff;
+  font-size: 15px;
+  min-height: 40px;
+  transition: all 0.2s;
+}
+
+#q:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(134, 99, 77, 0.14);
+}
+
+#search-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  margin-top: 6px;
+  max-height: 280px;
+  overflow-y: auto;
+  z-index: 1000;
+  display: none;
+}
+
+.search-item {
+  padding: 12px 14px;
+  border-bottom: 1px solid #f2ece7;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.search-item:last-child { border-bottom: none; }
+.search-item:hover, .search-item:active { background: #f9f6f2; }
+.search-item .name { font-weight: 600; color: var(--primary); }
+.search-item .nr { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+
+main {
+  margin: auto;
+  max-width: 980px;
+  width: 100%;
+  padding: 16px max(16px, env(safe-area-inset-left)) 56px max(16px, env(safe-area-inset-right));
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.breadcrumb a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+
+.breadcrumb a:hover {
+  background: rgba(134, 99, 77, 0.08);
+  text-decoration: underline;
+}
+
+.breadcrumb .sep {
+  color: #b7a89c;
+  font-size: 12px;
+}
+
+h1 {
+  color: var(--primary);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.2px;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+h1 small {
+  font-size: 14.5px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+input, textarea, select, button {
+  font: inherit;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  max-width: 100%;
+}
+
+input, textarea, select {
+  width: 100%;
+  background: #fff;
+  color: var(--text-main);
+  font-size: 16px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+input:focus, textarea:focus, select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(134, 99, 77, 0.12);
+}
+
+button, .b {
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.3;
+  gap: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+  width: auto;
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  transition: all 0.18s ease;
+  box-shadow: 0 2px 6px rgba(134, 99, 77, 0.14);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+button:hover, .b:hover {
+  background: var(--primary-hover);
+}
+
+button:active, .b:active {
+  transform: scale(0.98);
+}
+
+button.l, .b.l {
+  background: #eae1d7;
+  color: var(--text-main);
+  box-shadow: none;
+}
+
+button.l:hover, .b.l:hover {
+  background: #dfd3c6;
+}
+
+button.danger {
+  background: #c45757;
+  color: #fff;
+}
+
+button.danger:hover {
+  background: #ad4646;
+}
+
+.s {
+  font-size: 13.5px;
+  padding: 7px 12px;
+  min-height: 38px;
+  border-radius: 9px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.info-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+
+.info-card .label {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.info-card .val {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-main);
+  word-break: break-word;
+  line-height: 1.45;
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #fff;
+  box-shadow: var(--shadow);
+  margin-top: 12px;
+}
+
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+}
+
+td, th {
+  text-align: left;
+  padding: 11px 13px;
+  border-bottom: 1px solid #f2ece7;
+}
+
+th {
+  background: #f9f5f0;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+tr:last-child td { border-bottom: none; }
+
+.customer-row {
+  transition: background 0.3s;
+}
+
+.highlight-row {
+  background: #fff6e6 !important;
+}
+
+.entry-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 14px 15px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(67, 56, 48, 0.04);
+  min-width: 0;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  border-bottom: 1.5px solid var(--border);
+  padding-bottom: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.tabs::-webkit-scrollbar { display: none; }
+
+.tabs button {
+  background: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+  border-radius: 9px;
+  padding: 8px 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tabs button.active {
+  background: var(--primary);
+  color: #fff;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.tile-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.tile-card img {
+  width: 100%;
+  height: 125px;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.tile-card .time {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+dialog {
+  border: 0;
+  border-radius: 16px;
+  width: min(560px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 16px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+  background: #fff;
+  position: relative;
+  margin: auto;
+}
+
+dialog::backdrop {
+  background: rgba(67, 56, 48, 0.38);
+  backdrop-filter: blur(3px);
+}
+
+.modal-close-x {
+  position: sticky;
+  top: 0;
+  float: right;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: #f0e8df;
+  color: var(--text-main);
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.modal-close-x:hover {
+  background: #e2d5c7;
+}
+
+dialog img {
+  max-width: 100%;
+  max-height: 62dvh;
+  border-radius: 8px;
+  display: block;
+  margin: auto;
+}
+
+label {
+  display: block;
+  margin: 8px 0;
+  font-weight: 500;
+  font-size: 13.5px;
+  color: var(--text-main);
+}
+
+.login-wrap {
+  padding: 16px;
+  width: 100%;
+}
+
+.login-card {
+  max-width: 400px;
+  width: 100%;
+  margin: 24px auto 16px;
+  background: #fff;
+  padding: 26px 22px;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.login-sub-restore {
+  max-width: 400px;
+  width: 100%;
+  margin: 0 auto 32px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.75);
+  border: 1px dashed var(--border);
+}
+
+.login-field {
+  height: 46px;
+  font-size: 16px;
+}
+
+.termin-form-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr 1fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.attachment-thumb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.attachment-preview-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #faf7f4;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12.5px;
+  max-width: 100%;
+}
+
+.attachment-preview-card img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.backup-box {
+  background: #faf7f4;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+.backup-target-card {
+  padding: 11px 12px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.backup-target-actions {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #eef5ee;
+  color: #2f6935;
+  border: 1px solid #cde2cf;
+  max-width: 100%;
+  word-break: break-word;
+}
+
+.status-pill.warn {
+  background: #fdf4ea;
+  color: #8a5624;
+  border-color: #ebd3b8;
+}
+
+.version-badge-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.version-pill.ok {
+  background: #eef6ef;
+  color: #2c6633;
+  border-color: #cbe3ce;
+}
+
+.version-pill.outdated {
+  background: #fdf2e6;
+  color: #8f4d18;
+  border-color: #ecc9a3;
+}
+
+.refresh-circle-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 4px rgba(67, 56, 48, 0.08);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.refresh-circle-btn:hover {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.file-pick-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--primary);
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 16px;
+  min-height: 42px;
+  font-weight: 500;
+  font-size: 14.5px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(134, 99, 77, 0.14);
+  margin: 0;
+}
+
+.file-pick-label:hover {
+  background: var(--primary-hover);
+}
+
+/* Tablet Portrait & Medium Screens (<= 960px) */
+@media (max-width: 960px) {
+  .termin-form-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* iPhone Portrait & Narrow Screens (<= 640px) */
+@media (max-width: 640px) {
+
+  .card-grid { grid-template-columns: 1fr; }
+  .termin-form-grid { grid-template-columns: 1fr; }
+  h1 { font-size: 20px; }
+  main { padding: 12px max(12px, env(safe-area-inset-left)) 50px max(12px, env(safe-area-inset-right)); }
+  dialog {
+    width: calc(100vw - 18px);
+    max-width: calc(100vw - 18px);
+    padding: 15px 13px;
+  }
+  .backup-target-actions button {
+    flex: 1 1 calc(50% - 4px);
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .login-card { margin-top: 14px; padding: 20px 16px; }
+}
+
+/* iPhone Landscape (short viewport height <= 460px) */
+@media (max-height: 460px) and (orientation: landscape) {
+  header {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "brand nav"
+      "tools tools";
+    padding: 6px max(14px, env(safe-area-inset-left)) 6px max(14px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+  header img { height: 32px; }
+  nav#h { justify-content: flex-end; gap: 6px; }
+  nav#h .nav-btn { padding: 6px 10px; min-height: 34px; font-size: 13px; }
+  #r {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .search-box-container { flex: 1 1 140px; min-width: 120px; }
+  #q { min-height: 34px; padding: 6px 10px; font-size: 14px; }
+  .s { min-height: 34px; padding: 5px 10px; font-size: 13px; }
+}
+
+.accordion-trigger {
+  width: 100%;
+  background: transparent;
+  color: var(--primary);
+  box-shadow: none;
+  border: 0;
+  padding: 2px 0;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.accordion-trigger:hover, .accordion-trigger:active {
+  background: transparent;
+  color: var(--primary-hover);
+  transform: none;
+}
+
+.accordion-chevron {
+  font-size: 14px;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.accordion-chevron.open {
+  transform: rotate(180deg);
+}
+
+.accordion-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f2ece7;
+}
+
+
+.backup-progress-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: mirellaPulse 1.1s infinite ease-in-out;
+}
+@keyframes mirellaPulse {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+.version-pill.syncing {
+  background: #eef3fa;
+  color: #2b5486;
+  border-color: #c6d7ee;
+}
+.storage-mini-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 10px;
+  margin-top: 8px;
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="header-brand">
+    <img src="./logo.png" alt="Mirella Aesthetik by Özi">
+  </div>
+  <nav id="h"></nav>
+  <div id="r" hidden style="display:none;">
+    <div class="search-box-container">
+      <input id="q" type="search" name="mirella_kartei_search_x9" role="combobox" aria-autocomplete="none" aria-expanded="false" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" placeholder="Suche (Name / Nr.)..." aria-label="Suche" oninput="onSearchInput(this.value)" onfocus="onSearchInput(this.value)">
+      <div id="search-dropdown"></div>
+    </div>
+    <div class="hdr-tools-row">
+      <div class="version-badge-group">
+        <button type="button" class="refresh-circle-btn" onclick="handleHeaderSyncArrow()" title="Backup auf Gerät & Cloud speichern sowie aktuellen Stand abgleichen" aria-label="Aktualisieren">↻</button>
+        <span id="hdr_version_badge" class="version-pill ok">aktuelle Version</span>
+      </div>
+      <div class="hdr-actions">
+        <button type="button" class="l s" onclick="settings()">Backup</button>
+        <button type="button" class="s" onclick="doLogout()">Sperren</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="w"></div>
+<dialog id="dl"></dialog>
+
+<datalist id="uhrzeit-presets">
+  <option value="08:00"><option value="08:30"><option value="09:00"><option value="09:30">
+  <option value="10:00"><option value="10:30"><option value="11:00"><option value="11:30">
+  <option value="12:00"><option value="12:30"><option value="13:00"><option value="13:30">
+  <option value="14:00"><option value="14:30"><option value="15:00"><option value="15:30">
+  <option value="16:00"><option value="16:30"><option value="17:00"><option value="17:30">
+  <option value="18:00"><option value="18:30"><option value="19:00"><option value="19:30">
+</datalist>
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      if (reg && reg.update) reg.update().catch(() => {});
+    }).catch(() => {});
+  });
+}
+
+if (navigator.storage && navigator.storage.persist) {
+  navigator.storage.persist().catch(() => {});
+}
+
+const $ = s => document.querySelector(s);
+const e = s => String(s ?? '').replace(new RegExp('[&<>"\']', 'g'), c => '&#' + c.charCodeAt(0) + ';');
+
+let D = null;
+let cur = null;
+let tab = 'Daten';
+let dirty = false;
+let view = 'home';
+let currentUser = null;
+let blobUrlCache = {};
+let newTerminOpen = false;
+let expandedTerminIds = {};
+let pendingCloudTimer = null;
+
+const F = [
+  ['anrede', 'Anrede (Frau / Herr)'],
+  ['vor', 'Vorname'],
+  ['nach', 'Nachname'],
+  ['geb', 'Geburtsdatum (TT.MM.JJJJ)'],
+  ['str', 'Straße und Hausnummer'],
+  ['plz', 'PLZ'],
+  ['ort', 'Ort'],
+  ['tel', 'Telefon'],
+  ['mobil', 'Mobil'],
+  ['mail', 'E-Mail', 'email'],
+  ['hinweis', 'Hauttyp / Hinweise'],
+  ['foto', 'Einwilligung für Fotos liegt vor', 'checkbox']
+];
+
+/* ============================================================
+   1. INDEXEDDB STORAGE ENGINE (ArrayBuffer-safe for iOS/iPadOS)
+   ============================================================ */
+const DB_NAME = 'MirellaCRM_iPad_DB';
+const DB_VER = 1;
+let idbHandle = null;
+
+function openIDB() {
+  if (idbHandle) return Promise.resolve(idbHandle);
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = (ev) => {
+      const db = ev.target.result;
+      if (!db.objectStoreNames.contains('state')) db.createObjectStore('state');
+      if (!db.objectStoreNames.contains('files')) db.createObjectStore('files');
+      if (!db.objectStoreNames.contains('handles')) db.createObjectStore('handles');
+    };
+    req.onsuccess = (ev) => {
+      idbHandle = ev.target.result;
+      resolve(idbHandle);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGet(storeName, key) {
+  const db = await openIDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readonly');
+    const req = tx.objectStore(storeName).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbSet(storeName, key, val) {
+  const db = await openIDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    tx.objectStore(storeName).put(val, key);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbDel(storeName, key) {
+  const db = await openIDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readwrite');
+    tx.objectStore(storeName).delete(key);
+    tx.oncomplete = () => resolve(true);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function idbAllKeys(storeName) {
+  const db = await openIDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(storeName, 'readonly');
+    const req = tx.objectStore(storeName).getAllKeys();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+// Convert stored entry (ArrayBuffer or legacy Blob) into a Blob safely
+function entryToBlob(entry) {
+  if (!entry) return null;
+  if (entry.buf) {
+    return new Blob([entry.buf], { type: entry.type || 'application/octet-stream' });
+  }
+  if (entry.blob) {
+    return entry.blob;
+  }
+  return null;
+}
+
+/* ============================================================
+   2. PASSWORD HASHING & AES-256 ENCRYPTION (Web Crypto API)
+   ============================================================ */
+function normUser(u) {
+  return String(u || '').trim().normalize('NFC');
+}
+
+async function hashPw(pw, saltHex) {
+  const enc = new TextEncoder();
+  const salt = saltHex || Array.from(crypto.getRandomValues(new Uint8Array(16))).map(b => b.toString(16).padStart(2, '0')).join('');
+  const keyMat = await crypto.subtle.importKey('raw', enc.encode(String(pw)), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({
+    name: 'PBKDF2',
+    salt: enc.encode(salt),
+    iterations: 100000,
+    hash: 'SHA-256'
+  }, keyMat, 256);
+  const hashHex = Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return `${salt}:${hashHex}`;
+}
+
+async function verifyPw(pw, stored) {
+  if (!stored || !stored.includes(':')) return false;
+  const [salt] = stored.split(':');
+  const check = await hashPw(pw, salt);
+  return check === stored;
+}
+
+async function encryptBackupPayload(plainJsonStr, password) {
+  const enc = new TextEncoder();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const keyMat = await crypto.subtle.importKey('raw', enc.encode(password || 'MirellaBackup2026'), 'PBKDF2', false, ['deriveKey']);
+  const aesKey = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+    keyMat,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt']
+  );
+  const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, enc.encode(plainJsonStr));
+  const envelope = {
+    format: 'MIRELLA-CRM-BACKUP-V1',
+    encrypted: true,
+    created_at: new Date().toISOString(),
+    salt: btoa(String.fromCharCode(...salt)),
+    iv: btoa(String.fromCharCode(...iv)),
+    data: arrayBufferToBase64(cipherBuf)
+  };
+  return JSON.stringify(envelope, null, 2);
+}
+
+async function decryptBackupPayload(rawText, password) {
+  let obj;
+  try {
+    obj = JSON.parse(rawText);
+  } catch (err) {
+    throw new Error('Ungültige Backup-Datei (kein gültiges JSON-Format).');
+  }
+  if (!obj || obj.format !== 'MIRELLA-CRM-BACKUP-V1') {
+    throw new Error('Diese Datei ist kein gültiges Mirella-CRM Backup.');
+  }
+  if (!obj.encrypted) {
+    return obj.payload;
+  }
+  if (!password) {
+    throw new Error('Bitte das Passwort für das Backup eingeben.');
+  }
+  try {
+    const enc = new TextEncoder();
+    const salt = Uint8Array.from(atob(obj.salt), c => c.charCodeAt(0));
+    const iv = Uint8Array.from(atob(obj.iv), c => c.charCodeAt(0));
+    const cipherBytes = Uint8Array.from(atob(obj.data), c => c.charCodeAt(0));
+    const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    const aesKey = await crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+      keyMat,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['decrypt']
+    );
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipherBytes);
+    const plainStr = new TextDecoder().decode(plainBuf);
+    return JSON.parse(plainStr);
+  } catch (err) {
+    throw new Error('Backup-Passwort ist falsch oder die Datei ist beschädigt.');
+  }
+}
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function base64ToArrayBuffer(b64) {
+  const byteChars = atob(b64);
+  const bytes = new Uint8Array(byteChars.length);
+  for (let i = 0; i < byteChars.length; i++) {
+    bytes[i] = byteChars.charCodeAt(i);
+  }
+  return bytes.buffer;
+}
+
+/* ============================================================
+   3. DEFAULT STATE INITIALIZATION & SYNC STATE HELPERS
+   ============================================================ */
+function nowFormatted() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function makeId(prefix = 'id') {
+  return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+async function ensureInitialized() {
+  let state = await idbGet('state', 'main');
+  if (!state) {
+    const adminHash = await hashPw('12345678');
+    state = {
+      rev: 1,
+      next_nr: 1001,
+      users: {
+        'admin': adminHash
+      },
+      customers: {},
+      backup: {
+        local_enabled: true,
+        cloud_enabled: true,
+        r2_worker_url: FIXED_R2_WORKER_URL,
+        r2_api_token: FIXED_R2_API_TOKEN,
+        active_cloud_file: 'state/MirellaKartei-Aktuell.mirella',
+        auto_enabled: true,
+        last_local: '',
+        last_cloud: '',
+        last_ts: 0,
+        brev: 1,
+        bpw: '',
+        err: ''
+      }
+    };
+    await idbSet('state', 'main', state);
+  } else {
+    state.backup = state.backup || {};
+    if (!state.backup.r2_worker_url || state.backup.r2_worker_url.includes('script.google.com')) {
+      state.backup.r2_worker_url = FIXED_R2_WORKER_URL;
+    }
+    if (!state.backup.r2_api_token) {
+      state.backup.r2_api_token = FIXED_R2_API_TOKEN;
+    }
+    if (state.backup.r2_worker_url) state.backup.cloud_enabled = true;
+    if (state.users && state.users['admin']) {
+      const stillLegacy = await verifyPw('admin123', state.users['admin']);
+      if (stillLegacy) {
+        state.users['admin'] = await hashPw('12345678');
+        await idbSet('state', 'main', state);
+      }
+    }
+  }
+  return state;
+}
+
+let backupWorkerBusy = false;
+let backupWorkerLabel = '';
+
+function setBackupWorkerStatus(busy, label = '') {
+  backupWorkerBusy = Boolean(busy);
+  backupWorkerLabel = label || '';
+  updateVersionBadgeUI();
+}
+
+function yieldToMainThread() {
+  return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+function isCurrentVersionSynced() {
+  if (!D || !D.backup) return true;
+  return (D.rev || 1) <= (D.backup.brev || 1);
+}
+
+function updateVersionBadgeUI() {
+  const badge = $('#hdr_version_badge');
+  if (!badge) return;
+  if (backupWorkerBusy) {
+    badge.className = 'version-pill syncing';
+    badge.innerHTML = `<span class="backup-progress-dot"></span> ${e(backupWorkerLabel || 'Sicherung läuft…')}`;
+    return;
+  }
+  const synced = isCurrentVersionSynced();
+  badge.className = synced ? 'version-pill ok' : 'version-pill outdated';
+  badge.textContent = synced ? 'aktuelle Version' : 'nicht aktuelle Version';
+}
+
+async function saveState(bumpRev = true, scheduleCloud = true) {
+  if (bumpRev) {
+    D.rev = (D.rev || 1) + 1;
+  }
+  await idbSet('state', 'main', D);
+  updateVersionBadgeUI();
+  if (scheduleCloud && bumpRev && D.backup && D.backup.auto_enabled && D.backup.cloud_enabled) {
+    scheduleAutoCloudSync();
+  }
+}
+
+function scheduleAutoCloudSync() {
+  if (pendingCloudTimer) clearTimeout(pendingCloudTimer);
+  pendingCloudTimer = setTimeout(() => {
+    if (!D || !D.backup || !D.backup.cloud_enabled || (D.backup.auto_enabled === false)) return;
+    if ((D.backup.brev || 0) !== (D.rev || 0)) {
+      enqueueBackgroundBackup({ triggerCloud: true, interactive: false });
+    }
+  }, 1800);
+}
+
+/* ============================================================
+   4. INCREMENTAL BACKUP ENGINE & BACKGROUND WORKER (PUNKTE 1 & 3)
+   ============================================================ */
+let backupQueuePromise = Promise.resolve();
+
+function enqueueBackgroundBackup(opts = {}) {
+  backupQueuePromise = backupQueuePromise.then(async () => {
+    try {
+      return await runDualBackup(opts);
+    } catch (err) {
+      if (D && D.backup) {
+        D.backup.err = (err && err.message) ? err.message : 'Hintergrund-Sicherung fehlgeschlagen';
+        await idbSet('state', 'main', D).catch(() => {});
+      }
+      setBackupWorkerStatus(false);
+      return { localOk: false, cloudOk: false };
+    }
+  });
+  return backupQueuePromise;
+}
+
+async function computeBufHashHex(buf) {
+  try {
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(digest)).slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+  } catch (_) {
+    return 'len_' + (buf ? buf.byteLength : 0);
+  }
+}
+
+async function getIncrementalBackupStats() {
+  const manifest = (D && D.backup && D.backup.file_manifest) || {};
+  const allKeys = await idbAllKeys('files');
+  const activeSet = new Set();
+  Object.values((D && D.customers) || {}).forEach(c => {
+    (c.files || []).forEach(f => activeSet.add(f.id));
+  });
+  let totalFiles = 0;
+  let newFiles = 0;
+  let totalBytes = 0;
+  for (const fk of allKeys) {
+    if (!activeSet.has(fk)) continue;
+    const entry = await idbGet('files', fk);
+    const blob = entryToBlob(entry);
+    if (!blob) continue;
+    totalFiles++;
+    const sz = entry.buf ? entry.buf.byteLength : blob.size;
+    totalBytes += sz;
+    if (!manifest[fk] || manifest[fk].size !== sz) {
+      newFiles++;
+    }
+  }
+  return {
+    totalFiles,
+    newFiles,
+    alreadyBackedUp: Math.max(0, totalFiles - newFiles),
+    totalMB: (totalBytes / (1024 * 1024)).toFixed(2)
+  };
+}
+
+// Builds an incremental backup envelope:
+// - Spur A (Stammdaten, Termine, Notizen, Dateiliste): always included (~few KB)
+// - Spur B (Fotos & Dateien): ONLY new/changed files since last successful backup are encoded!
+//   Already backed-up files are referenced via manifest hashes (preserved on server & local cache).
+async function buildIncrementalBackupJson(password, { forceFull = false } = {}) {
+  D.backup = D.backup || {};
+  const prevManifest = forceFull ? {} : (D.backup.file_manifest || {});
+  const nextManifest = {};
+  const activeFileIds = new Set();
+  Object.values(D.customers || {}).forEach(c => {
+    (c.files || []).forEach(f => activeFileIds.add(f.id));
+  });
+
+  const fileKeys = await idbAllKeys('files');
+  const deltaFilesPack = {};
+  const unchangedFileIds = [];
+  let processed = 0;
+
+  for (const fk of fileKeys) {
+    if (!activeFileIds.has(fk)) continue;
+    const entry = await idbGet('files', fk);
+    const blob = entryToBlob(entry);
+    if (!blob) continue;
+
+    const buf = entry.buf || await blob.arrayBuffer();
+    const size = buf.byteLength;
+    const hash = entry.hash || await computeBufHashHex(buf);
+    if (!entry.hash) {
+      entry.hash = hash;
+      await idbSet('files', fk, entry);
+    }
+
+    const prevMeta = prevManifest[fk];
+    const isUnchanged = !forceFull && prevMeta && prevMeta.hash === hash && prevMeta.size === size;
+
+    nextManifest[fk] = {
+      hash,
+      size,
+      name: entry.name || 'datei',
+      type: entry.type || 'application/octet-stream',
+      backedUpAt: isUnchanged ? (prevMeta.backedUpAt || nowFormatted()) : nowFormatted()
+    };
+
+    if (isUnchanged) {
+      unchangedFileIds.push(fk);
+    } else {
+      deltaFilesPack[fk] = {
+        name: entry.name || 'datei',
+        type: entry.type || 'application/octet-stream',
+        hash,
+        size,
+        data: arrayBufferToBase64(buf)
+      };
+    }
+
+    processed++;
+    if (processed % 4 === 0) {
+      await yieldToMainThread();
+    }
+  }
+
+  const payload = {
+    app: 'Mirella CRM',
+    mode: forceFull ? 'full' : 'incremental',
+    exported_at: nowFormatted(),
+    state: {
+      rev: D.rev,
+      next_nr: D.next_nr,
+      users: D.users,
+      customers: D.customers
+    },
+    files: deltaFilesPack,
+    unchanged_file_ids: unchangedFileIds,
+    manifest: nextManifest
+  };
+
+  await yieldToMainThread();
+  const encryptedStr = await encryptBackupPayload(JSON.stringify(payload), password || (D.backup && D.backup.bpw) || 'MirellaBackup2026');
+  return {
+    encryptedStr,
+    nextManifest,
+    newCount: Object.keys(deltaFilesPack).length,
+    unchangedCount: unchangedFileIds.length,
+    payloadKB: Math.round(encryptedStr.length / 1024)
+  };
+}
+
+async function buildFullBackupJson(password) {
+  const res = await buildIncrementalBackupJson(password, { forceFull: true });
+  return res.encryptedStr;
+}
+
+function backupFileName() {
+  return 'MirellaKartei-Aktuell.mirella';
+}
+
+function saveDirectLocalDownload(contentStr, fileName) {
+  const blob = new Blob([contentStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    a.remove();
+  }, 1500);
+  return true;
+}
+
+async function shareToCloudFilesSheet(contentStr, fileName, titleText = 'Mirella CRM Backup') {
+  const blob = new Blob([contentStr], { type: 'application/json' });
+  const file = new File([blob], fileName, { type: 'application/json' });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: titleText,
+        text: 'Bitte im gewählten Ordner speichern (bestehende Datei ersetzen)'
+      });
+      return { ok: true, usedShare: true };
+    } catch (err) {
+      if (err && err.name === 'AbortError') return { ok: false, aborted: true };
+    }
+  }
+  saveDirectLocalDownload(contentStr, fileName);
+  return { ok: true, usedShare: false };
+}
+
+async function writeToCloudDirectoryHandle(contentStr, fileName, interactivePrompt = false) {
+  const handle = await idbGet('handles', 'cloud_dir');
+  if (!handle) return { ok: false, reason: 'no_handle' };
+
+  try {
+    let perm = await handle.queryPermission({ mode: 'readwrite' });
+    if (perm !== 'granted' && interactivePrompt) {
+      perm = await handle.requestPermission({ mode: 'readwrite' });
+    }
+    if (perm !== 'granted') {
+      return { ok: false, reason: 'permission_needed' };
+    }
+
+    const subDir = await handle.getDirectoryHandle('MirellaKartei-Backup', { create: true });
+    const fileHandle = await subDir.getFileHandle('MirellaKartei-Aktuell.mirella', { create: true });
+    const writable = await fileHandle.createWritable();
+    await writable.write(contentStr);
+    await writable.close();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, reason: err.message || 'write_error' };
+  }
+}
+
+async function readLatestFromLinkedCloud(interactivePrompt = true) {
+  const handle = await idbGet('handles', 'cloud_dir');
+  if (!handle) return null;
+
+  let perm = await handle.queryPermission({ mode: 'read' });
+  if (perm !== 'granted' && interactivePrompt) {
+    perm = await handle.requestPermission({ mode: 'read' });
+  }
+  if (perm !== 'granted') {
+    throw new Error('Bitte Zugriff auf den Cloud-Ordner erlauben.');
+  }
+
+  const subDir = await handle.getDirectoryHandle('MirellaKartei-Backup', { create: false });
+  let latestFileHandle = null;
+  let latestName = '';
+
+  try {
+    latestFileHandle = await subDir.getFileHandle('MirellaKartei-Aktuell.mirella', { create: false });
+    latestName = 'MirellaKartei-Aktuell.mirella';
+  } catch (_) {
+    const candidates = [];
+    for await (const [entryName, entryHandle] of subDir.entries()) {
+      if (entryHandle.kind === 'file' && entryName.endsWith('.mirella')) {
+        candidates.push({ name: entryName, handle: entryHandle });
+      }
+    }
+    candidates.sort((a, b) => a.name.localeCompare(b.name));
+    if (candidates.length > 0) {
+      latestFileHandle = candidates[candidates.length - 1].handle;
+      latestName = candidates[candidates.length - 1].name;
+    }
+  }
+
+  if (!latestFileHandle) {
+    throw new Error('Im verknüpften Cloud-Ordner wurde noch keine Backup-Datei gefunden.');
+  }
+
+  const fileObj = await latestFileHandle.getFile();
+  const rawText = await fileObj.text();
+  return { name: latestName, lastModified: fileObj.lastModified, rawText };
+}
+
+function openCloudSyncModal() {
+  const b = (D && D.backup) || {};
+  const defaultPw = b.bpw || 'MirellaBackup2026';
+  const hasDirApi = Boolean(window.showDirectoryPicker && b.cloud_enabled);
+
+  modal(`
+    <h2 style="margin:0 0 6px 0;color:var(--primary);font-size:20px;font-weight:500;">Daten aus Cloud aktualisieren</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin:0 0 10px 0;">
+      Wähle die aktuelle Backup-Datei aus deinem Cloud-Ordner (Google Drive, iCloud Drive, OneDrive), damit dieses Gerät auf dem neuesten Stand arbeitet.
+    </p>
+    ${b.active_cloud_file ? `
+      <div style="font-size:12.5px;color:var(--primary);background:#faf7f4;border:1px solid var(--border);border-radius:9px;padding:8px 10px;margin-bottom:10px;">
+        Zuletzt verbundene Cloud-Datei: <b>${e(b.active_cloud_file)}</b> (${e(b.last_cloud || '')})
+      </div>
+    ` : ''}
+
+    ${hasDirApi ? `
+      <div class="backup-box" style="margin-bottom:12px;">
+        <div style="font-weight:600;color:var(--primary);margin-bottom:6px;">Direkt aus Cloud-Ordner (${e(b.cloud_folder_name || 'MirellaKartei-Drive')})</div>
+        <label style="margin-top:6px;">Backup-Passwort
+          <input id="direct_sync_pw" type="password" autocomplete="one-time-code" data-bwignore="true" data-1p-ignore="true" value="${e(defaultPw)}" placeholder="Backup-Passwort">
+        </label>
+        <button type="button" data-ok onclick="runDirectLinkedSync()" style="width:100%;margin-top:10px;">
+          Direkt aus Cloud-Ordner aktualisieren
+        </button>
+      </div>
+    ` : ''}
+
+    <div class="backup-box">
+      <div style="font-weight:600;color:var(--primary);margin-bottom:8px;">Cloud-Backup-Datei auswählen</div>
+      <label style="margin-top:0;">Backup-Datei (.mirella) aus Google Drive / Dateien wählen
+        <input id="quick_sync_file" type="file" style="margin-top:4px;padding:8px 10px;font-size:14px;">
+      </label>
+      <label style="margin-top:10px;">Backup-Passwort
+        <input id="quick_sync_pw" type="password" autocomplete="one-time-code" data-bwignore="true" data-1p-ignore="true" value="${e(defaultPw)}" placeholder="Backup-Passwort">
+      </label>
+      <button type="button" ${hasDirApi ? 'class="l"' : 'data-ok'} onclick="runQuickFileSync()" style="width:100%;margin-top:12px;">
+        Ausgewählte Datei einlesen & aktivieren
+      </button>
+    </div>
+  `);
+}
+
+async function runDirectLinkedSync() {
+  const pw = ($('#direct_sync_pw') && $('#direct_sync_pw').value) || 'MirellaBackup2026';
+  try {
+    const latest = await readLatestFromLinkedCloud(true);
+    if (!latest) return;
+    const okSync = await safeApplyRestoreWithGuard(latest.rawText, pw);
+    if (!okSync) return;
+    if (D.backup) {
+      D.backup.bpw = pw;
+      D.backup.last_cloud = nowFormatted();
+      D.backup.active_cloud_file = latest.name;
+      D.backup.brev = D.rev;
+      await saveState(false, false);
+    }
+    $('#dl').close();
+    alert(`Aktuellstes Backup (${latest.name}) erfolgreich eingelesen.`);
+    if (currentUser) draw(); else showLoginForm();
+  } catch (err) {
+    alert(err.message || 'Fehler beim direkten Cloud-Abgleich.');
+  }
+}
+
+async function runQuickFileSync() {
+  const fEl = $('#quick_sync_file');
+  const pw = ($('#quick_sync_pw') && $('#quick_sync_pw').value) || 'MirellaBackup2026';
+  if (!fEl || !fEl.files || !fEl.files[0]) {
+    return alert('Bitte zuerst die aktuelle Backup-Datei (.mirella) aus deinem Cloud-Ordner auswählen.');
+  }
+  const pickedName = fEl.files[0].name || 'MirellaKartei-Aktuell.mirella';
+  try {
+    const rawText = await fEl.files[0].text();
+    const okSync = await safeApplyRestoreWithGuard(rawText, pw);
+    if (!okSync) return;
+    if (D.backup) {
+      D.backup.bpw = pw;
+      D.backup.last_cloud = nowFormatted();
+      D.backup.active_cloud_file = pickedName;
+      D.backup.brev = D.rev;
+      await saveState(false, false);
+    }
+    $('#dl').close();
+    alert(`Daten aus „${pickedName}“ erfolgreich eingelesen.`);
+    if (currentUser) draw(); else showLoginForm();
+  } catch (err) {
+    alert(err.message || 'Fehler beim Aktualisieren.');
+  }
+}
+
+const isIOSDevice = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroidDevice = () => /Android/i.test(navigator.userAgent);
+
+async function pickOrCreateLocalFolder(createNew = false) {
+  D.backup = D.backup || {};
+  if (!isIOSDevice() && window.showDirectoryPicker) {
+    try {
+      const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      let targetHandle = dirHandle;
+      if (createNew) {
+        const folderName = (prompt('Wie soll der neue Geräte-Ordner heißen?', D.backup.local_folder_name || 'MirellaKartei-Lokal') || '').trim();
+        if (!folderName) return;
+        targetHandle = await dirHandle.getDirectoryHandle(folderName, { create: true });
+      }
+      await idbSet('handles', 'local_dir', targetHandle);
+      D.backup.local_enabled = true;
+      D.backup.local_folder_name = targetHandle.name || 'Gerät / Lokal';
+      await saveState(false, false);
+      settings();
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  D.backup.local_enabled = false;
+  await saveState(false, false);
+  settings();
+}
+
+async function clearLocalDirectory() {
+  await idbDel('handles', 'local_dir');
+  D.backup = D.backup || {};
+  D.backup.local_folder_name = '';
+  await saveState(false, false);
+  settings();
+}
+
+async function configureCloudTarget(createNew = false) {
+  D.backup = D.backup || {};
+  if (!isIOSDevice() && window.showDirectoryPicker) {
+    try {
+      const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      let targetHandle = dirHandle;
+      if (createNew) {
+        const folderName = (prompt('Wie soll der neue Cloud-Unterordner heißen?', D.backup.cloud_folder_name || 'MirellaKartei-Backup') || '').trim();
+        if (!folderName) return;
+        targetHandle = await dirHandle.getDirectoryHandle(folderName, { create: true });
+      }
+      await idbSet('handles', 'cloud_dir', targetHandle);
+      D.backup.cloud_enabled = true;
+      D.backup.auto_enabled = true;
+      D.backup.cloud_folder_name = targetHandle.name || 'Cloud-Ordner';
+      await saveState(false, false);
+      settings();
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  D.backup.cloud_enabled = true;
+  D.backup.auto_enabled = true;
+  await saveState(false, false);
+  settings();
+}
+
+async function writeToLocalDirectoryHandle(contentStr) {
+  const handle = await idbGet('handles', 'local_dir');
+  if (!handle) return false;
+  try {
+    let perm = await handle.queryPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') perm = await handle.requestPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') return false;
+    const fh = await handle.getFileHandle('MirellaKartei-Aktuell.mirella', { create: true });
+    const w = await fh.createWritable();
+    await w.write(contentStr);
+    await w.close();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function clearCloudDirectory() {
+  await idbDel('handles', 'cloud_dir');
+  D.backup = D.backup || {};
+  D.backup.cloud_enabled = false;
+  D.backup.cloud_folder_name = '';
+  await saveState(false, false);
+  settings();
+}
+
+
+const FIXED_R2_WORKER_URL = 'https://mirella-crm-sync.mirella-aesthetik.workers.dev';
+const FIXED_R2_API_TOKEN = 'Aesthetik77!';
+
+async function ensureBackupPassword(interactive = true) {
+  D.backup = D.backup || {};
+  const bpEl = $('#bp');
+  let pw = (bpEl && bpEl.value ? bpEl.value : '').trim() || (D.backup.bpw || '').trim();
+  if (!pw) pw = 'MirellaBackup2026';
+  D.backup.bpw = pw;
+  return pw;
+}
+
+function getEffectiveR2Url() {
+  const b = (D && D.backup) || {};
+  const u = (b.r2_worker_url || '').trim().replace(/\/+$/, '');
+  return u || FIXED_R2_WORKER_URL;
+}
+
+function getEffectiveR2Token() {
+  const b = (D && D.backup) || {};
+  const t = (b.r2_api_token || '').trim();
+  return t || FIXED_R2_API_TOKEN;
+}
+
+async function saveBackupSettingsFromUi(reopen = false) {
+  D.backup = D.backup || {};
+  const urlEl = $('#r2_worker_url');
+  const tokEl = $('#r2_api_token');
+  const bpEl = $('#bp');
+  if (urlEl && (urlEl.value || '').trim()) {
+    D.backup.r2_worker_url = (urlEl.value || '').trim().replace(/\/+$/, '');
+  } else if (!D.backup.r2_worker_url) {
+    D.backup.r2_worker_url = FIXED_R2_WORKER_URL;
+  }
+  if (tokEl && (tokEl.value || '').trim()) {
+    D.backup.r2_api_token = (tokEl.value || '').trim();
+  } else if (!D.backup.r2_api_token) {
+    D.backup.r2_api_token = FIXED_R2_API_TOKEN;
+  }
+  if (bpEl && (bpEl.value || '').trim()) {
+    D.backup.bpw = (bpEl.value || '').trim();
+  }
+  D.backup.cloud_enabled = Boolean(getEffectiveR2Url());
+  await saveState(false, false);
+  if (reopen && $('#dl') && $('#dl').open) settings();
+}
+
+async function writeLocalBackupCopy(encryptedStr, fileName = 'MirellaKartei-Aktuell.mirella', triggerFileSave = false) {
+  const stamp = nowFormatted();
+  await idbSet('state', 'local_latest_backup', {
+    fileName,
+    updatedAt: stamp,
+    rev: D.rev || 1,
+    content: encryptedStr
+  });
+  if (triggerFileSave) {
+    await shareToCloudFilesSheet(encryptedStr, fileName, 'Mirella CRM Lokales Gesamt-Backup');
+  }
+  return { ok: true, stamp };
+}
+
+async function exportFullLocalBackupFile() {
+  D.backup = D.backup || {};
+  const pw = await ensureBackupPassword(true);
+  setBackupWorkerStatus(true, 'Erstelle Gesamt-Datei…');
+  try {
+    const fullEncryptedStr = await buildFullBackupJson(pw);
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const fname = `MirellaKartei-Gesamt-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}.mirella`;
+    await writeLocalBackupCopy(fullEncryptedStr, fname, true);
+    D.backup.last_local = nowFormatted();
+    await saveState(false, false);
+    setBackupWorkerStatus(false);
+    if ($('#dl') && $('#dl').open) settings();
+  } catch (err) {
+    setBackupWorkerStatus(false);
+    alert('Fehler beim lokalen Export: ' + (err && err.message ? err.message : err));
+  }
+}
+
+async function testR2Connection() {
+  await saveBackupSettingsFromUi(false);
+  const baseUrl = getEffectiveR2Url();
+  const token = getEffectiveR2Token();
+  try {
+    const res = await fetch(`${baseUrl}?action=ping`, {
+      method: 'GET',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data && data.ok) {
+      D.backup.err = '';
+      await saveState(false, false);
+      alert('Verbindung zu Cloudflare R2 erfolgreich! (' + (data.service || 'OK') + ')');
+      if ($('#dl') && $('#dl').open) settings();
+    } else {
+      const msg = (data && data.error) ? data.error : ('HTTP ' + res.status);
+      D.backup.err = msg;
+      await saveState(false, false);
+      alert('R2-Verbindung fehlgeschlagen: ' + msg);
+    }
+  } catch (err) {
+    const msg = (err && err.message) ? err.message : 'Netzwerkfehler';
+    D.backup.err = msg;
+    await saveState(false, false);
+    alert('R2-Verbindung fehlgeschlagen: ' + msg);
+  }
+}
+
+async function uploadEncryptedBlobToR2(hash, encryptedBlobPayload) {
+  const baseUrl = getEffectiveR2Url();
+  const token = getEffectiveR2Token();
+  const res = await fetch(baseUrl, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json;charset=utf-8',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      action: 'put_blob',
+      hash,
+      content: encryptedBlobPayload
+    })
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || !data.ok) {
+    throw new Error((data && data.error) ? data.error : `Blob-Upload fehlgeschlagen (HTTP ${res.status})`);
+  }
+  return data;
+}
+
+async function fetchEncryptedBlobFromR2(hash) {
+  const baseUrl = getEffectiveR2Url();
+  const token = getEffectiveR2Token();
+  const res = await fetch(`${baseUrl}?action=get_blob&hash=${encodeURIComponent(hash)}`, {
+    method: 'GET',
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || !data.ok || typeof data.content !== 'string') {
+    throw new Error((data && data.error) ? data.error : `Blob ${hash} nicht abrufbar`);
+  }
+  return data.content;
+}
+
+async function uploadStateToR2(encryptedStateStr) {
+  const baseUrl = getEffectiveR2Url();
+  const token = getEffectiveR2Token();
+  try {
+    const res = await fetch(baseUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json;charset=utf-8',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        action: 'put_state',
+        content: encryptedStateStr
+      })
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data || !data.ok) {
+      return { ok: false, reason: (data && data.error) ? data.error : `HTTP ${res.status}` };
+    }
+    return { ok: true, snapshot: data.snapshot || '' };
+  } catch (err) {
+    return { ok: false, reason: 'Netzwerk/CORS-Fehler: ' + ((err && err.message) ? err.message : 'Unbekannt') };
+  }
+}
+
+async function fetchStateFromR2() {
+  const baseUrl = getEffectiveR2Url();
+  const token = getEffectiveR2Token();
+  if (!baseUrl) return null;
+  try {
+    const res = await fetch(`${baseUrl}?action=get_state`, {
+      method: 'GET',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    if (data && data.ok && data.exists && typeof data.content === 'string' && data.content.length > 0) {
+      return { name: 'state/MirellaKartei-Aktuell.mirella', rawText: data.content };
+    }
+    return null;
+  } catch (_) {
+    return null;
+  }
+}
+
+// Ensures all missing media blobs referenced in manifest are downloaded from R2 into local IndexedDB
+async function hydrateMissingBlobsFromR2(manifest, password, onProgress) {
+  if (!manifest || typeof manifest !== 'object') return 0;
+  const entries = Object.entries(manifest);
+  let downloaded = 0;
+  for (const [fid, meta] of entries) {
+    if (!meta || !meta.hash) continue;
+    const existing = await idbGet('files', fid);
+    const existingBlob = entryToBlob(existing);
+    if (existing && existingBlob && existing.hash === meta.hash) continue;
+
+    if (onProgress) onProgress(downloaded + 1, entries.length);
+    const encBlobStr = await fetchEncryptedBlobFromR2(meta.hash);
+    const blobObj = await decryptBackupPayload(encBlobStr, password);
+    if (blobObj && blobObj.data) {
+      const buf = base64ToArrayBuffer(blobObj.data);
+      await idbSet('files', fid, {
+        name: blobObj.name || meta.name || 'datei',
+        type: blobObj.type || meta.type || 'application/octet-stream',
+        hash: meta.hash,
+        buf
+      });
+      downloaded++;
+    }
+  }
+  return downloaded;
+}
+
+async function runDualBackup({ triggerLocal = false, triggerCloud = true, interactive = true, forceFull = false } = {}) {
+  D.backup = D.backup || {};
+  await saveBackupSettingsFromUi(false);
+
+  const pw = await ensureBackupPassword(interactive);
+  if (!pw) return { localOk: false, cloudOk: false };
+
+  if ($('#dl') && $('#dl').open) $('#dl').close();
+
+  const tStart = performance.now();
+  setBackupWorkerStatus(true, forceFull ? 'Voll-Sicherung läuft…' : 'Prüfe Änderungen…');
+
+  try {
+    await yieldToMainThread();
+    const prevManifest = forceFull ? {} : (D.backup.file_manifest || {});
+    const nextManifest = {};
+    const activeFileIds = new Set();
+    Object.values(D.customers || {}).forEach(c => {
+      (c.files || []).forEach(f => activeFileIds.add(f.id));
+    });
+
+    const fileKeys = await idbAllKeys('files');
+    const blobsToUpload = [];
+    let unchangedCount = 0;
+    let totalBytes = 0;
+
+    for (const fk of fileKeys) {
+      if (!activeFileIds.has(fk)) continue;
+      const entry = await idbGet('files', fk);
+      const blob = entryToBlob(entry);
+      if (!blob) continue;
+
+      const buf = entry.buf || await blob.arrayBuffer();
+      const size = buf.byteLength;
+      totalBytes += size;
+      const hash = entry.hash || await computeBufHashHex(buf);
+      if (!entry.hash) {
+        entry.hash = hash;
+        await idbSet('files', fk, entry);
+      }
+
+      const prevMeta = prevManifest[fk];
+      const isAlreadySynced = !forceFull && prevMeta && prevMeta.hash === hash && prevMeta.size === size;
+
+      nextManifest[fk] = {
+        hash,
+        size,
+        name: entry.name || 'datei',
+        type: entry.type || 'application/octet-stream',
+        backedUpAt: isAlreadySynced ? (prevMeta.backedUpAt || nowFormatted()) : nowFormatted()
+      };
+
+      if (isAlreadySynced) {
+        unchangedCount++;
+      } else {
+        blobsToUpload.push({
+          fid: fk,
+          hash,
+          size,
+          name: entry.name || 'datei',
+          type: entry.type || 'application/octet-stream',
+          buf
+        });
+      }
+    }
+
+    const fname = 'MirellaKartei-Aktuell.mirella';
+    const stamp = nowFormatted();
+    let cloudOk = false;
+    const okLines = [];
+    const errLines = [];
+
+    if (triggerCloud) {
+      // 1. Upload each new/changed media file as an individual encrypted R2 blob (blobs/<hash>.enc)
+      let uploadedCount = 0;
+      let skippedOnR2 = 0;
+      for (let idx = 0; idx < blobsToUpload.length; idx++) {
+        const item = blobsToUpload[idx];
+        setBackupWorkerStatus(true, `Medien ${idx + 1}/${blobsToUpload.length}…`);
+        await yieldToMainThread();
+        const encBlobStr = await encryptBackupPayload(JSON.stringify({
+          app: 'Mirella CRM Blob',
+          hash: item.hash,
+          name: item.name,
+          type: item.type,
+          size: item.size,
+          data: arrayBufferToBase64(item.buf)
+        }), pw);
+        const upRes = await uploadEncryptedBlobToR2(item.hash, encBlobStr);
+        if (upRes && upRes.skipped) skippedOnR2++;
+        else uploadedCount++;
+      }
+
+      // 2. Upload lightweight encrypted state + manifest (~few KB) to R2 (plus daily snapshot)
+      setBackupWorkerStatus(true, 'Speichere Kartei in R2…');
+      const stateEnvelope = {
+        app: 'Mirella CRM',
+        mode: 'r2_manifest_v2',
+        exported_at: stamp,
+        state: {
+          rev: D.rev,
+          next_nr: D.next_nr,
+          users: D.users,
+          user_order: getOrderedUsernames(),
+          customers: D.customers
+        },
+        files: {},
+        unchanged_file_ids: Object.keys(nextManifest),
+        manifest: nextManifest
+      };
+      const encryptedStateStr = await encryptBackupPayload(JSON.stringify(stateEnvelope), pw);
+      const stateKB = Math.round(encryptedStateStr.length / 1024);
+
+      const sRes = await uploadStateToR2(encryptedStateStr);
+      if (sRes.ok) {
+        cloudOk = true;
+        D.backup.last_cloud = stamp;
+        D.backup.active_cloud_file = 'state/MirellaKartei-Aktuell.mirella';
+        D.backup.file_manifest = nextManifest;
+        D.backup.last_delta_info = `${uploadedCount} neu hochgeladen, ${unchangedCount + skippedOnR2} unverändert (Kartei ${stateKB} KB)`;
+        D.backup.err = '';
+        await writeLocalBackupCopy(encryptedStateStr, fname, false);
+        D.backup.last_local = stamp;
+
+        const durSec = ((performance.now() - tStart) / 1000).toFixed(1);
+        okLines.push(`Cloudflare R2 Backup gespeichert (${durSec}s · ${stamp})\nMedien: ${uploadedCount} neu hochgeladen, ${unchangedCount + skippedOnR2} unverändert · Kartei: ${stateKB} KB`);
+      } else {
+        D.backup.err = sRes.reason || 'R2-Upload fehlgeschlagen';
+        errLines.push('Cloudflare R2 Fehler: ' + D.backup.err);
+      }
+    }
+
+    if (triggerLocal) {
+      setBackupWorkerStatus(true, 'Exportiere Datei…');
+      const fullLocalStr = await buildFullBackupJson(pw);
+      await writeLocalBackupCopy(fullLocalStr, fname, true);
+      D.backup.last_local = stamp;
+      okLines.push(`Lokale Gesamt-Datei exportiert: ${fname}`);
+    }
+
+    if (cloudOk || !triggerCloud) {
+      D.backup.last_ts = Date.now();
+      D.backup.brev = D.rev;
+    }
+    await saveState(false, false);
+    setBackupWorkerStatus(false);
+
+    if (interactive) {
+      const parts = [];
+      if (okLines.length) parts.push(okLines.join('\n'));
+      if (errLines.length) parts.push(errLines.join('\n'));
+      if (parts.length) alert(parts.join('\n\n'));
+      if (currentUser) draw();
+    }
+    return { localOk: true, cloudOk, fname, stamp };
+  } catch (err) {
+    D.backup.err = (err && err.message) ? err.message : 'Sicherung fehlgeschlagen';
+    await saveState(false, false).catch(() => {});
+    setBackupWorkerStatus(false);
+    if (interactive) {
+      alert('Backup-Fehler: ' + D.backup.err);
+    }
+    return { localOk: false, cloudOk: false };
+  }
+}
+
+async function decryptWithFallbackPasswords(rawText, primaryPw) {
+  const candidates = [];
+  if (primaryPw) candidates.push(primaryPw);
+  if (D && D.backup && D.backup.bpw && !candidates.includes(D.backup.bpw)) candidates.push(D.backup.bpw);
+  if (!candidates.includes('MirellaBackup2026')) candidates.push('MirellaBackup2026');
+
+  let lastErr = null;
+  for (const cand of candidates) {
+    try {
+      const dec = await decryptBackupPayload(rawText, cand);
+      return { dec, usedPw: cand };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('Backup-Passwort ist falsch oder die Datei ist beschädigt.');
+}
+
+async function pullLatestFromR2({ silentIfCurrent = false, interactive = true, forceOverwrite = false } = {}) {
+  D.backup = D.backup || {};
+  await saveBackupSettingsFromUi(false);
+  const pw = await ensureBackupPassword(interactive);
+  if (!pw) return false;
+
+  setBackupWorkerStatus(true, 'Prüfe R2-Stand…');
+  try {
+    const remote = await fetchStateFromR2();
+    if (!remote || !remote.rawText) {
+      setBackupWorkerStatus(false);
+      if (interactive && !silentIfCurrent) {
+        alert('In Cloudflare R2 wurde noch kein Backup gefunden.');
+      }
+      return false;
+    }
+    const { dec, usedPw } = await decryptWithFallbackPasswords(remote.rawText, pw);
+    const remoteRev = (dec && dec.state && dec.state.rev) || 0;
+    const isLocalEmpty = Object.keys(D.customers || {}).length === 0 && remoteRev >= 1;
+    if (forceOverwrite || remoteRev > (D.rev || 1) || isLocalEmpty) {
+      await applyRestoredPayload(remote.rawText, usedPw, (done, total) => {
+        setBackupWorkerStatus(true, `Lade Medien (${done}/${total})…`);
+      });
+      D.backup.bpw = usedPw;
+      D.backup.last_cloud = nowFormatted();
+      D.backup.brev = D.rev;
+      D.backup.err = '';
+      await saveState(false, false);
+      setBackupWorkerStatus(false);
+      if ($('#dl') && $('#dl').open) $('#dl').close();
+      if (currentUser) draw();
+      if (interactive) alert('Aktueller Stand & Medien wurden erfolgreich aus Cloudflare R2 geladen.');
+      return true;
+    }
+    setBackupWorkerStatus(false);
+    if (interactive && !silentIfCurrent) {
+      alert('Dieses Gerät ist bereits auf dem aktuellsten R2-Stand (Version ' + remoteRev + ').');
+    }
+    return false;
+  } catch (err) {
+    setBackupWorkerStatus(false);
+    if (interactive && !silentIfCurrent) {
+      alert('R2-Abruf Fehler: ' + (err && err.message ? err.message : err) + '\n\nHinweis: Prüfe, ob auf beiden Geräten dasselbe Backup-Passwort eingetragen ist.');
+    }
+    return false;
+  }
+}
+
+async function handleHeaderSyncArrow() {
+  if (backupWorkerBusy) return;
+  D.backup = D.backup || {};
+  const pw = await ensureBackupPassword(true);
+  if (!pw) return;
+
+  const hasCloud = Boolean(getEffectiveR2Url());
+  if (hasCloud) {
+    const pulled = await pullLatestFromR2({ silentIfCurrent: true, interactive: true });
+    if (pulled) return;
+  }
+
+  await enqueueBackgroundBackup({
+    triggerLocal: false,
+    triggerCloud: hasCloud,
+    interactive: true
+  });
+}
+
+setInterval(() => {
+  if (!D || !currentUser || !D.backup || backupWorkerBusy) return;
+  if (!D.backup.cloud_enabled || !D.backup.auto_enabled) return;
+  const elapsed = Date.now() - (D.backup.last_ts || 0);
+  const changed = (D.backup.brev || 0) !== (D.rev || 0);
+  if (changed && elapsed >= 3600 * 1000) {
+    enqueueBackgroundBackup({ triggerLocal: false, triggerCloud: true, interactive: false });
+  }
+}, 60000);
+
+/* ============================================================
+   5. DATE & TIME INPUT HELPERS
+   ============================================================ */
+function formatTerminDateTime(rawWann) {
+  if (!rawWann) return '';
+  let s = String(rawWann).trim();
+  const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T\s]+(\d{2}:\d{2}))?/);
+  if (isoMatch) {
+    const dFormatted = `${isoMatch[3]}.${isoMatch[2]}.${isoMatch[1]}`;
+    return isoMatch[4] ? `${dFormatted}, ${isoMatch[4]}` : dFormatted;
+  }
+  return s;
+}
+
+function syncCalendarToText(pickerEl) {
+  if (!pickerEl || !pickerEl.value) return;
+  const parts = pickerEl.value.split('-');
+  if (parts.length === 3) {
+    $('#a_date').value = `${parts[2]}.${parts[1]}.${parts[0]}`;
+  }
+}
+
+function formatAutoDateInput(el, syncCalId = null) {
+  if (!el) return;
+  const raw = el.value;
+  const prevLen = parseInt(el.dataset.prevLen || '0', 10);
+  const isDeleting = raw.length < prevLen;
+  const digits = raw.replace(/\D/g, '').slice(0, 8);
+
+  let formatted = '';
+  if (digits.length === 0) {
+    formatted = '';
+  } else if (digits.length === 1) {
+    formatted = digits;
+  } else if (digits.length === 2) {
+    formatted = isDeleting ? digits : (digits + '.');
+  } else if (digits.length === 3) {
+    formatted = digits.slice(0, 2) + '.' + digits.slice(2);
+  } else if (digits.length === 4) {
+    formatted = isDeleting
+      ? (digits.slice(0, 2) + '.' + digits.slice(2))
+      : (digits.slice(0, 2) + '.' + digits.slice(2) + '.');
+  } else {
+    formatted = digits.slice(0, 2) + '.' + digits.slice(2, 4) + '.' + digits.slice(4);
+  }
+
+  el.value = formatted;
+  el.dataset.prevLen = String(formatted.length);
+
+  if (syncCalId && digits.length === 8 && $(syncCalId)) {
+    $(syncCalId).value = `${digits.slice(4)}-${digits.slice(2, 4)}-${digits.slice(0, 2)}`;
+  }
+}
+
+function onDateTypeInput(el) {
+  formatAutoDateInput(el, '#a_cal');
+}
+
+function onTimeTypeInput(el) {
+  if (!el) return;
+  const raw = el.value;
+  const prevLen = parseInt(el.dataset.prevLen || '0', 10);
+  const isDeleting = raw.length < prevLen;
+  const digits = raw.replace(/\D/g, '').slice(0, 4);
+  let formatted = '';
+  if (digits.length <= 1) {
+    formatted = digits;
+  } else if (digits.length === 2) {
+    formatted = isDeleting ? digits : (digits + ':');
+  } else {
+    formatted = digits.slice(0, 2) + ':' + digits.slice(2);
+  }
+  el.value = formatted;
+  el.dataset.prevLen = String(formatted.length);
+}
+
+function onGebInput(el) {
+  formatAutoDateInput(el, null);
+}
+
+/* ============================================================
+   6. AUTHENTICATION & BOOTSTRAP
+   ============================================================ */
+async function start() {
+  D = await ensureInitialized();
+  const sessUser = sessionStorage.getItem('mirella_user');
+  if (sessUser && D.users && D.users[sessUser]) {
+    currentUser = sessUser;
+    draw();
+    return;
+  }
+  showLoginForm();
+}
+
+function getOrderedUsernames() {
+  const usersObj = (D && D.users) || { admin: '' };
+  const allKeys = Object.keys(usersObj);
+  let order = Array.isArray(D && D.user_order) ? D.user_order.filter(u => allKeys.includes(u)) : [];
+  // Append any newly created or missing users; place non-admin users before 'admin' by default
+  const missing = allKeys.filter(u => !order.includes(u));
+  if (missing.length > 0) {
+    const nonAdminMissing = missing.filter(u => u !== 'admin');
+    const hasAdminMissing = missing.includes('admin');
+    if (order.includes('admin')) {
+      const adminIdx = order.indexOf('admin');
+      order.splice(adminIdx, 0, ...nonAdminMissing);
+    } else {
+      order.push(...nonAdminMissing);
+      if (hasAdminMissing) order.push('admin');
+    }
+    if (D) D.user_order = order;
+  }
+  return order;
+}
+
+let draggedUserIdx = null;
+function onUserDragStart(ev, idx) {
+  draggedUserIdx = idx;
+  if (ev.dataTransfer) {
+    ev.dataTransfer.effectAllowed = 'move';
+    ev.dataTransfer.setData('text/plain', String(idx));
+  }
+}
+function onUserDragOver(ev) {
+  ev.preventDefault();
+  const tr = ev.currentTarget;
+  if (tr) tr.classList.add('drag-over-row');
+}
+function onUserDragLeave(ev) {
+  const tr = ev.currentTarget;
+  if (tr) tr.classList.remove('drag-over-row');
+}
+async function onUserDrop(ev, targetIdx) {
+  ev.preventDefault();
+  const tr = ev.currentTarget;
+  if (tr) tr.classList.remove('drag-over-row');
+  if (draggedUserIdx === null || draggedUserIdx === targetIdx) return;
+  const order = [...getOrderedUsernames()];
+  const [moved] = order.splice(draggedUserIdx, 1);
+  order.splice(targetIdx, 0, moved);
+  draggedUserIdx = null;
+  D.user_order = order;
+  await saveState(true, true);
+  page();
+}
+async function moveUserOrder(idx, dir) {
+  const order = [...getOrderedUsernames()];
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= order.length) return;
+  const tmp = order[idx];
+  order[idx] = order[newIdx];
+  order[newIdx] = tmp;
+  D.user_order = order;
+  await saveState(true, true);
+  page();
+}
+
+function showLoginForm() {
+  $('#h').innerHTML = '';
+  $('#r').hidden = true;
+  $('#r').style.display = 'none';
+
+  const userNames = getOrderedUsernames();
+  const opts = userNames.map(u => `<option value="${e(u)}">${e(u)}</option>`).join('');
+
+  $('#w').innerHTML = `
+    <div class="login-wrap">
+      <div class="login-card">
+        <div style="text-align:center;margin-bottom:20px;">
+          <img src="./logo.png" alt="Mirella Aesthetik" style="max-width:220px;mix-blend-mode:multiply;">
+          <h2 style="color:var(--primary);margin-top:10px;font-weight:400;font-size:22px;">Anmeldung</h2>
+        </div>
+        <label style="margin-bottom:14px;">Benutzer
+          <select id="login_user_select" class="login-field" style="margin-top:5px;">
+            ${opts}
+          </select>
+        </label>
+        <label style="margin-bottom:18px;">Passwort
+          <input id="login_pw" type="password" autocomplete="one-time-code" data-bwignore="true" data-1p-ignore="true" class="login-field" placeholder="Passwort eingeben" style="margin-top:5px;">
+        </label>
+        <button type="button" style="width:100%;height:46px;font-size:15.5px;" data-ok onclick="doLogin()">Anmelden</button>
+      </div>
+
+      <div class="login-sub-restore">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="font-size:12.5px;font-weight:600;color:var(--text-muted);">Cloudflare R2 oder Datei einspielen</span>
+          <button type="button" class="l s" onclick="doPreR2Pull()">Aus R2 laden</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="pre_restore_file" type="file" style="flex:1;padding:7px 8px;font-size:13.5px;">
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px;">
+          <input id="pre_restore_pw" type="password" autocomplete="one-time-code" data-bwignore="true" data-1p-ignore="true" value="${e((D && D.backup && D.backup.bpw) || 'MirellaBackup2026')}" placeholder="Backup-Passwort" style="flex:1;padding:8px 10px;font-size:14px;">
+          <button type="button" class="l s" style="min-width:96px;" onclick="doPreRestore()">Einlesen</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function doPreR2Pull() {
+  const pw = ($('#pre_restore_pw') && $('#pre_restore_pw').value) || 'MirellaBackup2026';
+  D.backup = D.backup || {};
+  D.backup.bpw = pw;
+  try {
+    const remote = await fetchStateFromR2();
+    if (!remote || !remote.rawText) {
+      return alert('In Cloudflare R2 wurde noch kein gespeicherter Stand gefunden.');
+    }
+    if (!confirm('Aktuellen Stand aus Cloudflare R2 auf dieses Gerät laden?')) return;
+    const { usedPw } = await decryptWithFallbackPasswords(remote.rawText, pw);
+    await applyRestoredPayload(remote.rawText, usedPw);
+    D.backup.bpw = usedPw;
+    D.backup.last_cloud = nowFormatted();
+    D.backup.brev = D.rev;
+    await saveState(false, false);
+    alert('Cloudflare R2 Stand erfolgreich eingespielt.');
+    location.reload();
+  } catch (err) {
+    alert(err.message || 'Fehler beim Laden aus Cloudflare R2.');
+  }
+}
+
+async function doLogin() {
+  const selEl = $('#login_user_select');
+  const rawSel = selEl ? selEl.value : 'admin';
+  const u = normUser(rawSel) || 'admin';
+  const pw = ($('#login_pw') && $('#login_pw').value) || '';
+  const usersMap = D && D.users ? D.users : {};
+  const matchedKey = Object.keys(usersMap).find(k => normUser(k).toLowerCase() === u.toLowerCase()) || u;
+  const storedHash = usersMap[matchedKey];
+  if (!storedHash) return alert('Benutzer nicht gefunden.');
+  const ok = await verifyPw(pw, storedHash);
+  if (!ok) return alert('Falsches Passwort.');
+  currentUser = matchedKey;
+  view = 'home';
+  try { sessionStorage.setItem('mirella_user', matchedKey); } catch (_) {}
+  $('#w').innerHTML = '';
+  draw();
+  // Silently check if Cloudflare R2 has a newer revision and pull it automatically
+  if (D.backup && D.backup.cloud_enabled && D.backup.auto_enabled) {
+    pullLatestFromR2({ silentIfCurrent: true, interactive: false }).catch(() => {});
+  }
+}
+
+function doLogout() {
+  currentUser = null;
+  sessionStorage.removeItem('mirella_user');
+  showLoginForm();
+}
+
+async function doPreRestore() {
+  const fileInput = $('#pre_restore_file');
+  const pw = $('#pre_restore_pw').value || '';
+  if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+    return alert('Bitte zuerst eine Backup-Datei (.mirella) auswählen.');
+  }
+  const pickedName = fileInput.files[0].name || '';
+  if (!confirm('Vorhandene Daten durch dieses Backup ersetzen?')) return;
+  try {
+    const text = await fileInput.files[0].text();
+    const okSync = await safeApplyRestoreWithGuard(text, pw);
+    if (!okSync) return;
+    if (D.backup && pickedName) {
+      D.backup.active_cloud_file = pickedName;
+      D.backup.last_cloud = nowFormatted();
+      await saveState(false, false);
+    }
+    alert('Backup erfolgreich eingespielt.');
+    location.reload();
+  } catch (err) {
+    alert(err.message || 'Fehler beim Einlesen des Backups.');
+  }
+}
+
+async function createSafetyPreRestoreBackup() {
+  try {
+    const pw = (D && D.backup && D.backup.bpw) || 'MirellaBackup2026';
+    const encryptedStr = await buildFullBackupJson(pw);
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const safetyName = `MirellaKartei-Sicherheit-VorEinlesen-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.mirella`;
+    saveDirectLocalDownload(encryptedStr, safetyName);
+  } catch (_) {}
+}
+
+async function safeApplyRestoreWithGuard(rawText, password) {
+  if (!isCurrentVersionSynced()) {
+    const proceed = confirm(
+      'Hinweis: Auf diesem Gerät gibt es Änderungen, die noch nicht gesichert wurden.\n\n' +
+      'Beim Einlesen werden die lokalen Daten dieses Geräts ersetzt. Soll vorher automatisch ein Sicherheits-Backup dieses Geräts gespeichert werden?'
+    );
+    if (proceed) {
+      await createSafetyPreRestoreBackup();
+    } else {
+      const onlyOverwrite = confirm('Ohne Sicherheits-Backup fortfahren und lokale Daten direkt überschreiben?');
+      if (!onlyOverwrite) return false;
+    }
+  }
+  await applyRestoredPayload(rawText, password);
+  return true;
+}
+
+async function applyRestoredPayload(rawText, password, onProgress = null) {
+  const payload = await decryptBackupPayload(rawText, password);
+  if (!payload || !payload.state) {
+    throw new Error('Backup-Inhalt unvollständig.');
+  }
+  const keepSet = new Set(payload.unchanged_file_ids || []);
+  const filesPack = payload.files || {};
+  const manifest = payload.manifest || {};
+  const existingKeys = await idbAllKeys('files');
+  for (const k of existingKeys) {
+    if (!keepSet.has(k) && !filesPack[k] && !manifest[k]) {
+      await idbDel('files', k);
+    }
+  }
+  Object.keys(blobUrlCache).forEach(k => {
+    if (!keepSet.has(k) && !manifest[k]) {
+      try { URL.revokeObjectURL(blobUrlCache[k]); } catch (_) {}
+      delete blobUrlCache[k];
+    }
+  });
+  for (const [fid, fObj] of Object.entries(filesPack)) {
+    const buf = base64ToArrayBuffer(fObj.data);
+    const hash = fObj.hash || await computeBufHashHex(buf);
+    await idbSet('files', fid, { name: fObj.name, type: fObj.type, hash, buf });
+  }
+  if (payload.mode === 'r2_manifest_v2' && payload.manifest) {
+    await hydrateMissingBlobsFromR2(payload.manifest, password, onProgress);
+  }
+  D.rev = (payload.state.rev || 1) + 1;
+  D.next_nr = payload.state.next_nr || 1001;
+  D.users = payload.state.users || D.users;
+  if (Array.isArray(payload.state.user_order)) D.user_order = payload.state.user_order;
+  D.customers = payload.state.customers || {};
+  if (D.backup) {
+    D.backup.brev = D.rev;
+    if (payload.manifest) D.backup.file_manifest = payload.manifest;
+  }
+  await saveState(false, false);
+}
+
+/* ============================================================
+   7. NAVIGATION, SEARCH & VIEWS
+   ============================================================ */
+function navTo(v, c, t) {
+  view = v;
+  if (c !== undefined) cur = c;
+  if (t !== undefined) tab = t;
+  dirty = false;
+  draw();
+}
+
+function draw() {
+  let navBtns = [
+    `<button type="button" class="nav-btn ${view === 'home' ? 'active-nav' : ''}" onclick="navTo('home')">Home</button>`,
+    `<button type="button" class="nav-btn ${(view === 'kunden' || view === 'karte') ? 'active-nav' : ''}" onclick="navTo('kunden')">Kunden</button>`
+  ];
+  if (currentUser === 'admin') {
+    navBtns.push(`<button type="button" class="nav-btn ${view === 'admin' ? 'active-nav' : ''}" onclick="navTo('admin')">Admin / User</button>`);
+  }
+  $('#h').innerHTML = navBtns.join(' ');
+  $('#r').hidden = false;
+  $('#r').style.display = 'flex';
+  updateVersionBadgeUI();
+  page();
+}
+
+function getBreadcrumbs() {
+  let html = `<div class="breadcrumb"><a onclick="navTo('home')">Home</a>`;
+  if (view === 'kunden') {
+    html += `<span class="sep">&gt;&gt;</span> <span>Kunden</span>`;
+  } else if (view === 'admin') {
+    html += `<span class="sep">&gt;&gt;</span> <span>Admin / User</span>`;
+  } else if (view === 'karte' && cur && D && D.customers[cur]) {
+    const c = D.customers[cur];
+    const nameStr = `${e(c.k.nach)}, ${e(c.k.vor)}`;
+    html += `<span class="sep">&gt;&gt;</span> <a onclick="navTo('kunden')">Kunden</a>`;
+    html += `<span class="sep">&gt;&gt;</span> <a onclick="navTo('karte','${cur}','Daten')">${nameStr}</a>`;
+    if (tab !== 'Daten') {
+      html += `<span class="sep">&gt;&gt;</span> <span>${tab}</span>`;
+    }
+  }
+  html += `</div>`;
+  return html;
+}
+
+function onSearchInput(val) {
+  const dropdown = $('#search-dropdown');
+  const query = val.trim().toLowerCase();
+  if (!query) {
+    dropdown.style.display = 'none';
+    return;
+  }
+  if (!D || !D.customers) return;
+
+  const matches = Object.entries(D.customers).filter(([i, c]) => {
+    return `${c.nr} ${c.k.vor} ${c.k.nach} ${c.k.tel} ${c.k.mobil}`.toLowerCase().includes(query);
+  }).slice(0, 8);
+
+  if (matches.length === 0) {
+    dropdown.innerHTML = `<div class="search-item" style="color:var(--text-muted);cursor:default;">Kein Kunde gefunden</div>`;
+  } else {
+    dropdown.innerHTML = matches.map(([i, c]) => `
+      <div class="search-item" onclick="selectSearchResult('${i}')">
+        <span class="name">${e(c.k.vor)} ${e(c.k.nach)}</span>
+        <span class="nr">Kundennr. ${c.nr}</span>
+      </div>
+    `).join('');
+  }
+  dropdown.style.display = 'block';
+
+  if (view === 'kunden' && matches.length > 0) {
+    highlightCustomerRow(matches[0][0]);
+  }
+}
+
+function selectSearchResult(cid) {
+  $('#search-dropdown').style.display = 'none';
+  $('#q').value = '';
+  navTo('karte', cid, 'Daten');
+}
+
+function highlightCustomerRow(cid) {
+  const el = document.getElementById('row-cust-' + cid);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('highlight-row');
+    setTimeout(() => el.classList.remove('highlight-row'), 2200);
+  }
+}
+
+document.addEventListener('click', (ev) => {
+  if (!ev.target.closest('.search-box-container')) {
+    const dropdown = $('#search-dropdown');
+    if (dropdown) dropdown.style.display = 'none';
+  }
+});
+
+async function resolveFileUrl(fileId) {
+  if (blobUrlCache[fileId]) return blobUrlCache[fileId];
+  const entry = await idbGet('files', fileId);
+  const blob = entryToBlob(entry);
+  if (!blob) return '';
+  const u = URL.createObjectURL(blob);
+  blobUrlCache[fileId] = u;
+  return u;
+}
+
+async function hydrateAsyncImages() {
+  const imgs = document.querySelectorAll('img[data-fid]');
+  for (const img of imgs) {
+    const fid = img.getAttribute('data-fid');
+    const url = await resolveFileUrl(fid);
+    if (url) img.src = url;
+  }
+  const links = document.querySelectorAll('a[data-fid]');
+  for (const a of links) {
+    const fid = a.getAttribute('data-fid');
+    const url = await resolveFileUrl(fid);
+    if (url) a.href = url;
+  }
+}
+
+function page() {
+  const m = $('#w');
+  const loggedUser = currentUser || 'admin';
+  updateVersionBadgeUI();
+
+  if (!view || (view === 'admin' && currentUser !== 'admin')) {
+    view = 'home';
+  }
+  if (view === 'home') {
+    m.innerHTML = `
+      <main>
+        ${getBreadcrumbs()}
+        <div style="text-align:center;padding-top:3vh">
+          <img src="./logo.png" alt="Mirella Aesthetik" style="width:min(400px,84%);mix-blend-mode:multiply;margin-bottom:14px;">
+          <h2 style="color:var(--primary);font-weight:400;font-size:26px;margin:0 0 8px 0;">Willkommen, ${e(loggedUser)}</h2>
+          <p style="color:var(--text-muted);font-size:15px;margin:0 auto 24px;max-width:520px;">
+            Verwalte Kundenkarteien, Behandlungstermine, Notizen und Fotos.
+          </p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" style="font-size:15px;padding:12px 22px;" onclick="navTo('kunden')">Kundenübersicht öffnen</button>
+            <button type="button" class="l" style="font-size:15px;padding:12px 22px;" onclick="edit()">+ Neuen Kunden anlegen</button>
+          </div>
+        </div>
+      </main>`;
+    return;
+  }
+
+  if (view === 'admin') {
+    if (currentUser !== 'admin') {
+      m.innerHTML = `<main>${getBreadcrumbs()}<p>Zugriff verweigert. Nur Admin.</p></main>`;
+      return;
+    }
+    const uList = getOrderedUsernames();
+    m.innerHTML = `
+      <main>
+        ${getBreadcrumbs()}
+        <h1>Benutzerverwaltung</h1>
+        <div class="entry-card" style="padding:16px;margin-top:14px;">
+          <h3 style="margin:0 0 10px 0;font-size:16px;color:var(--primary);">Neuen Benutzer anlegen</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input id="nu_name" placeholder="Benutzername" style="flex:1;min-width:160px;">
+            <input id="nu_pw" type="password" autocomplete="one-time-code" data-bwignore="true" data-1p-ignore="true" placeholder="Passwort (min. 4 Zeichen)" style="flex:1;min-width:160px;">
+            <button type="button" onclick="addUser()">Benutzer anlegen</button>
+          </div>
+
+          <h3 style="margin:22px 0 4px 0;font-size:16px;color:var(--primary);">Registrierte Benutzer &amp; Anmelde-Reihenfolge</h3>
+          <p style="font-size:12.5px;color:var(--text-muted);margin:0 0 10px 0;">
+            Sortiere die Benutzer per Pfeile (↑ / ↓) oder Ziehen. Der oberste Benutzer erscheint beim Login zuerst.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <tr><th style="width:92px;">Reihenfolge</th><th>Benutzername</th><th>Aktionen</th></tr>
+              ${uList.map((u, idx) => `
+                <tr class="user-drag-row" draggable="true" ondragstart="onUserDragStart(event, ${idx})" ondragover="onUserDragOver(event)" ondragleave="onUserDragLeave(event)" ondrop="onUserDrop(event, ${idx})">
+                  <td style="white-space:nowrap;">
+                    <span class="drag-grip" title="Ziehen zum Sortieren">⋮⋮</span>
+                    <button type="button" class="l s" style="padding:4px 8px;min-height:30px;" ${idx === 0 ? 'disabled style="opacity:0.35;padding:4px 8px;min-height:30px;"' : ''} onclick="moveUserOrder(${idx}, -1)" title="Nach oben">↑</button>
+                    <button type="button" class="l s" style="padding:4px 8px;min-height:30px;" ${idx === uList.length - 1 ? 'disabled style="opacity:0.35;padding:4px 8px;min-height:30px;"' : ''} onclick="moveUserOrder(${idx}, 1)" title="Nach unten">↓</button>
+                  </td>
+                  <td><b>${e(u)}</b> ${u === 'admin' ? '<small style="color:var(--accent-gold);">(Admin)</small>' : ''}</td>
+                  <td style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="s l" onclick="changeUserPw('${e(u)}')">Passwort ändern</button>
+                    ${u !== 'admin' ? `<button type="button" class="s danger" onclick="deleteUser('${e(u)}')">Löschen</button>` : ''}
+                  </td>
+                </tr>
+              `).join('')}
+            </table>
+          </div>
+        </div>
+      </main>
+    `;
+    return;
+  }
+
+  if (view === 'kunden') {
+    const l = Object.entries(D.customers || {}).sort((a, b) => (Number(a[1].nr) || 0) - (Number(b[1].nr) || 0));
+    m.innerHTML = `
+      <main>
+        ${getBreadcrumbs()}
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h1>Kundenkartei <small>(${l.length})</small></h1>
+          <button type="button" onclick="edit()">+ Neuer Kunde</button>
+        </div>
+        ${l.length === 0 ? `
+          <div class="entry-card" style="text-align:center;padding:28px 16px;color:var(--text-muted);">
+            Noch keine Kunden angelegt. Tippe oben auf <b>„+ Neuer Kunde“</b>, um zu starten.
+          </div>
+        ` : `
+          <div class="table-wrap">
+            <table>
+              <tr><th>Kundennr.</th><th>Name</th><th>Anschrift</th><th>Telefon / Mobil</th><th>E-Mail</th></tr>
+              ${l.map(([i, c]) => {
+                const k = c.k;
+                return `
+                  <tr id="row-cust-${i}" class="customer-row">
+                    <td><button type="button" class="s" onclick="navTo('karte','${i}','Daten')">Nr. ${c.nr}</button></td>
+                    <td><b>${e(k.nach)}</b>, ${e(k.vor)}</td>
+                    <td>${e(k.str)}, ${e(k.plz)} ${e(k.ort)}</td>
+                    <td>${e(k.mobil || k.tel)}</td>
+                    <td>${e(k.mail)}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </table>
+          </div>
+        `}
+      </main>`;
+    return;
+  }
+
+  if (view === 'karte') {
+    const c = D.customers[cur];
+    if (!c) return navTo('kunden');
+    c.termine = c.termine || [];
+    c.notes = c.notes || [];
+    c.files = c.files || [];
+    const k = c.k;
+    const sm = (t, f) => `<button type="button" class="l s" onclick="${f}">${t}</button>`;
+    const del = (l, i) => sm('Löschen', `rm('${l}','${i}')`);
+    let h = '';
+
+    if (tab === 'Daten') {
+      const genderDisplay = e(k.anrede || 'Frau');
+      const fullName = `${e(k.vor)} ${e(k.nach)}`;
+      const gebDate = k.geb ? (k.geb.includes('-') ? k.geb.split('-').reverse().join('.') : k.geb) : '-';
+
+      h = `
+        <div class="card-grid">
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="info-card">
+              <div class="label">Name</div>
+              <div class="val">
+                <div>${genderDisplay}</div>
+                <div style="font-size:17px;font-weight:600;color:var(--primary);margin-top:2px;">${fullName}</div>
+              </div>
+            </div>
+            <div class="info-card">
+              <div class="label">Anschrift</div>
+              <div class="val">${e(k.str || '-')}<br>${e(k.plz || '')} ${e(k.ort || '')}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div class="info-card">
+              <div class="label">Geburtsdatum</div>
+              <div class="val">${gebDate}</div>
+            </div>
+            <div class="info-card">
+              <div class="label">Kontaktdaten</div>
+              <div class="val">Tel: ${e(k.tel || '-')}<br>Mobil: ${e(k.mobil || '-')}<br>Mail: ${e(k.mail || '-')}</div>
+            </div>
+          </div>
+
+          <div class="info-card" style="grid-column: 1 / -1;">
+            <div class="label">Hauttyp / Hinweise</div>
+            <div class="val">${e(k.hinweis) || 'Keine Hinweise'}</div>
+          </div>
+          <div class="info-card" style="grid-column: 1 / -1;">
+            <div class="label">Fotoeinwilligung</div>
+            <div class="val">${k.foto ? 'Ja, liegt vor.' : 'Nein, liegt nicht vor.'}</div>
+          </div>
+        </div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" onclick="edit(cur)">Stammdaten bearbeiten</button>
+          <button type="button" class="l danger" onclick="gone()">Kunde löschen</button>
+        </div>
+      `;
+    }
+
+    if (tab === 'Termine') {
+      const sortedTermine = [...c.termine].reverse();
+      const allFiles = c.files;
+
+      h = `
+        <div class="entry-card" style="padding:13px 16px;margin-bottom:14px;">
+          <button type="button" class="accordion-trigger" onclick="toggleNewTerminForm()" aria-expanded="${newTerminOpen}">
+            <span>Neuen Termin eintragen</span>
+            <span style="font-size:19px;font-weight:500;color:var(--primary);line-height:1;">${newTerminOpen ? '−' : '+'}</span>
+          </button>
+          ${newTerminOpen ? `
+            <div class="accordion-body">
+              <div class="termin-form-grid">
+                <label style="margin:0;">Datum (TT.MM.JJJJ)
+                  <div style="display:flex;gap:6px;align-items:center;margin-top:4px;">
+                    <input id="a_date" inputmode="numeric" maxlength="10" placeholder="TT.MM.JJJJ" oninput="onDateTypeInput(this)" style="flex:1;padding:8px 10px;">
+                    <input id="a_cal" type="date" title="Kalender wählen" style="width:125px;padding:7px 6px;font-size:13px;cursor:pointer;" onchange="syncCalendarToText(this)">
+                  </div>
+                </label>
+                <label style="margin:0;">Uhrzeit
+                  <div style="margin-top:4px;">
+                    <input id="a_time" inputmode="numeric" maxlength="5" list="uhrzeit-presets" placeholder="14:30" oninput="onTimeTypeInput(this)" style="padding:8px 10px;">
+                  </div>
+                </label>
+                <label style="margin:0;">Behandlung / Bereich
+                  <input id="b" placeholder="z.B. Achsel" style="margin-top:4px;padding:8px 10px;">
+                </label>
+                <label style="margin:0;">Notizen / Details
+                  <input id="x" placeholder="z.B. Stufe 3" style="margin-top:4px;padding:8px 10px;">
+                </label>
+              </div>
+              <button type="button" data-ok class="s" style="margin-top:12px;" onclick="term()">Termin speichern</button>
+            </div>
+          ` : ''}
+        </div>
+
+        ${sortedTermine.map(t => {
+          const isOpen = Boolean(expandedTerminIds[t.id]);
+          const linkedFiles = allFiles.filter(f => (t.files && t.files.includes(f.id)) || f.termin_id === t.id);
+          const unlinkedFiles = allFiles.filter(f => !linkedFiles.some(lf => lf.id === f.id));
+          const displayDt = formatTerminDateTime(t.wann).replace(', ', ' ');
+
+          return `<div class="entry-card" style="padding:12px 15px;">
+            <button type="button" class="accordion-trigger" onclick="toggleTerminAccordion('${t.id}')" aria-expanded="${isOpen}">
+              <span style="color:var(--primary);font-weight:600;font-size:15px;">${e(displayDt)}${t.was ? ` <span style="font-weight:400;color:var(--text-muted);font-size:13.5px;">· ${e(t.was)}</span>` : ''}</span>
+              <span class="accordion-chevron ${isOpen ? 'open' : ''}">⌄</span>
+            </button>
+            ${isOpen ? `
+              <div class="accordion-body">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    ${t.was ? `<div style="font-weight:500;font-size:14.5px;">${e(t.was)}</div>` : ''}
+                    ${t.info ? `<div style="color:var(--text-muted);margin-top:2px;font-size:13.5px;">${e(t.info)}</div>` : ''}
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    ${sm('Bearbeiten', `editTermin('${t.id}')`)}
+                    <button type="button" class="l s" onclick="downloadIcs('${t.id}')">.ics</button>
+                    ${del('termine', t.id)}
+                  </div>
+                </div>
+                <div style="margin-top:10px;padding-top:10px;border-top:1px solid #f3ede6;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <label class="l s" style="display:inline-flex;align-items:center;gap:6px;background:#eae1d7;color:var(--text-main);border-radius:9px;padding:7px 12px;cursor:pointer;margin:0;font-size:13px;">
+                    + Foto / Datei direkt hochladen
+                    <input type="file" multiple style="display:none;" onchange="upTermin(this,'${t.id}')">
+                  </label>
+                  ${unlinkedFiles.length > 0 ? `<select class="s" style="width:auto;max-width:230px;font-size:13px;" onchange="if(this.value){linkFileTermin(this.value,'${t.id}');this.value='';}"><option value="">+ Vorhandenes verknüpfen...</option>${unlinkedFiles.map(f => `<option value="${f.id}">${e(f.name)}</option>`).join('')}</select>` : ''}
+                </div>
+                ${linkedFiles.length > 0 ? `<div class="attachment-thumb-row">${linkedFiles.map(f => {
+                  const isImg = !!f.foto || new RegExp('\\.(jpg|jpeg|png|gif|webp|heic)$', 'i').test(f.name);
+                  const targetTab = isImg ? 'Fotos' : 'Dokumente';
+                  return `<div class="attachment-preview-card">
+                    ${isImg ? `<img data-fid="${f.id}" alt="${e(f.name)}" onclick="big('${f.id}')">` : `<span style="font-size:16px;">📄</span>`}
+                    <a href="javascript:void(0)" onclick="navTo('karte','${cur}','${targetTab}')" style="color:var(--primary);text-decoration:none;font-weight:500;">${e(f.name)}</a>
+                    <span style="cursor:pointer;color:#b84a4a;padding:2px 4px;" title="Verknüpfung lösen" onclick="linkFileTermin('${f.id}','')">✕</span>
+                  </div>`;
+                }).join('')}</div>` : ''}
+              </div>
+            ` : ''}
+          </div>`;
+        }).join('')}
+      `;
+    }
+
+    if (tab === 'Notizen') {
+      const sortedNotes = [...c.notes].reverse();
+      h = `
+        <div class="entry-card" style="padding:14px 16px;margin-bottom:14px;">
+          <div style="font-weight:600;color:var(--primary);font-size:15px;margin-bottom:8px;">Neue Notiz</div>
+          <textarea id="t" rows="3" placeholder="Notiz eingeben..."></textarea>
+          <button type="button" data-ok class="s" style="margin-top:10px;" onclick="note()">Notiz speichern</button>
+        </div>
+        ${sortedNotes.map(n => `<div class="entry-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;color:var(--text-muted);font-size:12.5px;">
+            <span>${e(n.am)}${n.neu ? ' (geändert ' + e(n.neu) + ')' : ''}</span>
+            <div style="display:flex;gap:6px;">
+              ${sm('Bearbeiten', `editNote('${n.id}')`)}
+              ${del('notes', n.id)}
+            </div>
+          </div>
+          <div style="margin-top:6px;font-size:15.5px;line-height:1.45;color:var(--text-main);white-space:pre-wrap;">${e(n.text)}</div>
+        </div>`).join('')}
+      `;
+    }
+
+    if (tab === 'Fotos' || tab === 'Dokumente') {
+      const p = tab === 'Fotos';
+      const fileList = c.files.filter(f => Boolean(f.foto) === p).reverse();
+      h = `
+        <div class="entry-card" style="padding:14px 16px;margin-bottom:14px;">
+          <div style="font-weight:600;color:var(--primary);font-size:15px;margin-bottom:10px;">
+            ${p ? 'Fotos aus Mediathek / Dateien hinzufügen' : 'Dokumente hochladen'}
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            ${p ? `
+              <label class="file-pick-label">
+                Aus Fotos wählen
+                <input type="file" accept="image/*" multiple style="display:none;" onchange="up(this, 1)">
+              </label>
+            ` : `
+              <label class="file-pick-label">
+                Dokument(e) auswählen
+                <input type="file" multiple style="display:none;" onchange="up(this, 0)">
+              </label>
+            `}
+          </div>
+        </div>
+        ${p ? `
+          <div class="tiles">
+            ${fileList.map(f => `
+              <div class="tile-card">
+                <img data-fid="${f.id}" alt="${e(f.name)}" onclick="big('${f.id}')">
+                <div style="font-weight:600;font-size:13px;color:var(--primary);margin-top:6px;word-break:break-word;">${e(f.name)}</div>
+                ${f.comment ? `<div style="font-size:12px;color:var(--text-main);margin-top:2px;word-break:break-word;">${e(f.comment)}</div>` : ''}
+                <div class="time">${e(f.am)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `
+          ${fileList.map(f => `<div class="entry-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="min-width:0;flex:1;">
+              <div>
+                <a data-fid="${f.id}" download="${e(f.name)}" target="_blank" style="font-weight:600;color:var(--primary);font-size:15px;text-decoration:none;">📄 ${e(f.name)}</a>
+                <span style="font-size:12px;color:var(--text-muted);margin-left:8px;">${e(f.am)}</span>
+              </div>
+              ${f.comment ? `<div style="font-size:13px;color:var(--text-main);margin-top:4px;white-space:pre-wrap;">${e(f.comment)}</div>` : ''}
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              ${sm('Bearbeiten', `editFileMeta('${f.id}')`)}
+              ${del('files', f.id)}
+            </div>
+          </div>`).join('')}
+        `}
+      `;
+    }
+
+    m.innerHTML = `
+      <main>
+        ${getBreadcrumbs()}
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <h1>
+            ${e(k.vor)} ${e(k.nach)}
+            <small>Kundennr. ${c.nr}</small>
+          </h1>
+        </div>
+        <div class="tabs">
+          ${['Daten', 'Termine', 'Notizen', 'Fotos', 'Dokumente'].map(t => `
+            <button type="button" class="${t === tab ? 'active' : ''}" onclick="tab='${t}';dirty=false;page()">${t}</button>
+          `).join('')}
+        </div>
+        ${h}
+      </main>
+    `;
+    hydrateAsyncImages();
+  }
+}
+
+/* ============================================================
+   8. CRUD OPERATIONS (ArrayBuffer Storage for iOS Reliability)
+   ============================================================ */
+function edit(i) {
+  const k = i ? D.customers[i].k : {};
+  modal(`<div style="font-weight:600;color:var(--primary);font-size:18px;margin-bottom:8px;">${i ? 'Kunde bearbeiten' : 'Neuer Kunde'}</div>` + F.map(([n, t, y]) => {
+    const extraAttr = n === 'geb' ? ' inputmode="numeric" maxlength="10" oninput="onGebInput(this)"' : '';
+    return `<label>${t} <input id="f_${n}" type="${y || 'text'}"${extraAttr} ${y === 'checkbox' ? (k[n] ? 'checked' : '') : `value="${e(k[n])}"`}></label>`;
+  }).join('') + `<div style="margin-top:16px;"><button type="button" data-ok style="width:100%;" onclick="saveC('${i || ''}')">Speichern</button></div>`);
+}
+
+async function saveC(i) {
+  const k = {};
+  F.forEach(([n, , y]) => {
+    const x = $('#f_' + n);
+    k[n] = y === 'checkbox' ? x.checked : x.value.trim();
+  });
+  if (!k.nach) return alert('Nachname fehlt');
+  let cid = i;
+  if (!cid) {
+    cid = makeId('c');
+    D.customers[cid] = {
+      nr: D.next_nr++,
+      k,
+      termine: [],
+      notes: [],
+      files: []
+    };
+  } else {
+    D.customers[cid].k = k;
+  }
+  dirty = false;
+  await saveState(true, true);
+  $('#dl').close();
+  navTo('karte', cid, 'Daten');
+}
+
+function toggleNewTerminForm() {
+  newTerminOpen = !newTerminOpen;
+  page();
+}
+
+function toggleTerminAccordion(terminId) {
+  expandedTerminIds[terminId] = !expandedTerminIds[terminId];
+  page();
+}
+
+async function term() {
+  const dVal = ($('#a_date').value || '').trim();
+  const tVal = ($('#a_time').value || '').trim();
+  if (!dVal) return alert('Bitte ein Datum (TT.MM.JJJJ) eingeben.');
+  const formattedDate = formatTerminDateTime(dVal);
+  const wannStr = tVal ? `${formattedDate}, ${tVal}` : formattedDate;
+  const item = {
+    id: makeId('t'),
+    wann: wannStr,
+    was: $('#b').value.trim(),
+    info: $('#x').value.trim(),
+    files: []
+  };
+  D.customers[cur].termine = D.customers[cur].termine || [];
+  D.customers[cur].termine.push(item);
+  expandedTerminIds[item.id] = true;
+  newTerminOpen = false;
+  dirty = false;
+  await saveState(true, true);
+  page();
+}
+
+function editTermin(terminId) {
+  const c = D.customers[cur];
+  const t = (c && c.termine || []).find(x => x.id === terminId);
+  if (!t) return;
+  const formatted = formatTerminDateTime(t.wann);
+  const parts = formatted.split(',').map(s => s.trim());
+  const dPart = parts[0] || '';
+  const tPart = parts[1] || '';
+  modal(`
+    <div style="font-weight:600;color:var(--primary);font-size:18px;margin-bottom:10px;">Termin bearbeiten</div>
+    <label>Datum (TT.MM.JJJJ)
+      <input id="et_date" inputmode="numeric" maxlength="10" value="${e(dPart)}" placeholder="TT.MM.JJJJ" oninput="formatAutoDateInput(this, null)">
+    </label>
+    <label>Uhrzeit
+      <input id="et_time" inputmode="numeric" maxlength="5" list="uhrzeit-presets" value="${e(tPart)}" placeholder="14:30" oninput="onTimeTypeInput(this)">
+    </label>
+    <label>Behandlung / Bereich
+      <input id="et_was" value="${e(t.was || '')}" placeholder="z.B. Achsel">
+    </label>
+    <label>Notizen / Kommentar / Details
+      <textarea id="et_info" rows="4" placeholder="Kommentar oder Details zum Termin...">${e(t.info || '')}</textarea>
+    </label>
+    <div style="margin-top:14px;">
+      <button type="button" data-ok style="width:100%;" onclick="saveEditTermin('${terminId}')">Speichern</button>
+    </div>
+  `);
+}
+
+async function saveEditTermin(terminId) {
+  const c = D.customers[cur];
+  const t = (c && c.termine || []).find(x => x.id === terminId);
+  if (!t) return;
+  const dVal = ($('#et_date').value || '').trim();
+  const tVal = ($('#et_time').value || '').trim();
+  if (!dVal) return alert('Bitte ein Datum (TT.MM.JJJJ) eingeben.');
+  const formattedDate = formatTerminDateTime(dVal);
+  t.wann = tVal ? `${formattedDate}, ${tVal}` : formattedDate;
+  t.was = ($('#et_was').value || '').trim();
+  t.info = ($('#et_info').value || '').trim();
+  expandedTerminIds[terminId] = true;
+  dirty = false;
+  await saveState(true, true);
+  $('#dl').close();
+  page();
+}
+
+function downloadIcs(terminId) {
+  const c = D.customers[cur];
+  const t = (c.termine || []).find(x => x.id === terminId);
+  if (!t) return;
+  const m = String(t.wann || '').match(/(\d{2})\.(\d{2})\.(\d{4})(?:,\s*(\d{2}):(\d{2}))?/);
+  let dtStart = '20261210T100000';
+  let dtEnd = '20261210T110000';
+  if (m) {
+    const hh = m[4] || '10';
+    const mm = m[5] || '00';
+    dtStart = `${m[3]}${m[2]}${m[1]}T${hh}${mm}00`;
+    const endH = String(Math.min(23, parseInt(hh, 10) + 1)).padStart(2, '0');
+    dtEnd = `${m[3]}${m[2]}${m[1]}T${endH}${mm}00`;
+  }
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Mirella Aesthetik//CRM//DE',
+    'BEGIN:VEVENT',
+    `UID:${t.id}@mirella-aesthetik.de`,
+    `DTSTART:${dtStart}`,
+    `DTEND:${dtEnd}`,
+    `SUMMARY:Mirella Aesthetik - ${c.k.vor} ${c.k.nach} (${t.was || 'Behandlung'})`,
+    `DESCRIPTION:${(t.info || '').replace(new RegExp('\\n', 'g'), '\\n')}`,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Termin_${c.k.nach}_${t.id}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+    a.remove();
+  }, 1500);
+}
+
+async function note() {
+  const text = $('#t').value.trim();
+  if (!text) return;
+  D.customers[cur].notes = D.customers[cur].notes || [];
+  D.customers[cur].notes.push({
+    id: makeId('n'),
+    am: nowFormatted(),
+    text
+  });
+  dirty = false;
+  await saveState(true, true);
+  page();
+}
+
+function editNote(id) {
+  const n = (D.customers[cur].notes || []).find(x => x.id === id);
+  modal(`<div style="font-weight:600;color:var(--primary);margin-bottom:8px;">Notiz bearbeiten</div><textarea id="en" rows="5">${e(n.text)}</textarea><div style="margin-top:14px;"><button type="button" data-ok style="width:100%;" onclick="saveNote('${id}')">Speichern</button></div>`);
+}
+
+async function saveNote(id) {
+  const n = (D.customers[cur].notes || []).find(x => x.id === id);
+  if (n) {
+    n.text = $('#en').value;
+    n.neu = nowFormatted();
+  }
+  dirty = false;
+  await saveState(true, true);
+  $('#dl').close();
+  page();
+}
+
+async function rm(list, id) {
+  if (!confirm('Wirklich löschen?')) return;
+  if ($('#dl') && $('#dl').open) $('#dl').close();
+  const c = D.customers[cur];
+  c[list] = (c[list] || []).filter(x => x.id !== id);
+  if (list === 'files') {
+    await idbDel('files', id);
+    if (blobUrlCache[id]) {
+      try { URL.revokeObjectURL(blobUrlCache[id]); } catch (_) {}
+      delete blobUrlCache[id];
+    }
+  }
+  dirty = false;
+  await saveState(true, true);
+  page();
+}
+
+async function gone() {
+  if (!confirm('Kunde mit allen Daten wirklich löschen?')) return;
+  const c = D.customers[cur];
+  for (const f of (c.files || [])) {
+    await idbDel('files', f.id);
+    if (blobUrlCache[f.id]) {
+      try { URL.revokeObjectURL(blobUrlCache[f.id]); } catch (_) {}
+      delete blobUrlCache[f.id];
+    }
+  }
+  delete D.customers[cur];
+  dirty = false;
+  await saveState(true, true);
+  navTo('kunden');
+}
+
+let cachedWebPSupport = null;
+function supportsCanvasWebP() {
+  if (cachedWebPSupport !== null) return cachedWebPSupport;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 2; c.height = 2;
+    cachedWebPSupport = c.toDataURL('image/webp').startsWith('data:image/webp');
+  } catch (_) {
+    cachedWebPSupport = false;
+  }
+  return cachedWebPSupport;
+}
+
+async function fileToArrayBufferOptimized(file, isPhoto) {
+  const mime = file.type || (isPhoto ? 'image/jpeg' : 'application/octet-stream');
+  const origBuf = await file.arrayBuffer();
+  const isImageLike = isPhoto || mime.startsWith('image/');
+  if (!isImageLike) {
+    const hash = await computeBufHashHex(origBuf);
+    return { buf: origBuf, type: mime, hash };
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    const tmpUrl = URL.createObjectURL(new Blob([origBuf], { type: mime }));
+    img.onload = async () => {
+      URL.revokeObjectURL(tmpUrl);
+      const maxDim = 1600;
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const targetMime = supportsCanvasWebP() ? 'image/webp' : 'image/jpeg';
+      const targetQuality = supportsCanvasWebP() ? 0.80 : 0.82;
+
+      canvas.toBlob(async (blob) => {
+        if (blob) {
+          const compBuf = await blob.arrayBuffer();
+          // Keep compressed version unless original was already tiny and smaller
+          if (compBuf.byteLength < origBuf.byteLength || (img.naturalWidth || 0) > maxDim || (img.naturalHeight || 0) > maxDim) {
+            const hash = await computeBufHashHex(compBuf);
+            resolve({ buf: compBuf, type: targetMime, hash });
+            return;
+          }
+        }
+        const hash = await computeBufHashHex(origBuf);
+        resolve({ buf: origBuf, type: mime, hash });
+      }, targetMime, targetQuality);
+    };
+    img.onerror = async () => {
+      URL.revokeObjectURL(tmpUrl);
+      const hash = await computeBufHashHex(origBuf);
+      resolve({ buf: origBuf, type: mime, hash });
+    };
+    img.src = tmpUrl;
+  });
+}
+
+function promptUploadCommentsModal(uploadedIds, isPhotoMode) {
+  if (!uploadedIds || !uploadedIds.length) return;
+  const c = D.customers[cur];
+  const items = uploadedIds.map(id => (c.files || []).find(x => x.id === id)).filter(Boolean);
+  if (!items.length) return;
+  const labelTitle = isPhotoMode ? 'Foto benennen & kommentieren' : 'Datei benennen & kommentieren';
+  modal(`
+    <div style="font-weight:600;color:var(--primary);font-size:18px;margin-bottom:6px;">${labelTitle}</div>
+    <p style="font-size:13px;color:var(--text-muted);margin:0 0 12px 0;">
+      Datum &amp; Uhrzeit bleiben automatisch gespeichert. Gib hier einen aussagekräftigen Namen und optional einen Kommentar ein.
+    </p>
+    ${items.map((item, idx) => `
+      <div class="entry-card" style="padding:11px 12px;margin-bottom:10px;">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Hochgeladen am ${e(item.am)}</div>
+        <label style="margin:4px 0;">Name / Bezeichnung
+          <input id="up_name_${idx}" value="${e(item.name)}" placeholder="z.B. Vorher Achsel links">
+        </label>
+        <label style="margin:6px 0 0 0;">Kommentar / Notiz
+          <textarea id="up_comment_${idx}" rows="2" placeholder="Optionaler Kommentar...">${e(item.comment || '')}</textarea>
+        </label>
+        <input type="hidden" id="up_id_${idx}" value="${e(item.id)}">
+      </div>
+    `).join('')}
+    <div style="margin-top:12px;display:flex;gap:8px;">
+      <button type="button" data-ok style="flex:1;" onclick="saveUploadedMeta(${items.length})">Speichern</button>
+      <button type="button" class="l" onclick="$('#dl').close();page();">Später</button>
+    </div>
+  `);
+}
+
+async function saveUploadedMeta(count) {
+  const c = D.customers[cur];
+  for (let i = 0; i < count; i++) {
+    const fid = ($('#up_id_' + i) && $('#up_id_' + i).value) || '';
+    const newName = ($('#up_name_' + i) && $('#up_name_' + i).value || '').trim();
+    const newComment = ($('#up_comment_' + i) && $('#up_comment_' + i).value || '').trim();
+    const fObj = (c.files || []).find(x => x.id === fid);
+    if (fObj) {
+      if (newName) {
+        fObj.name = newName;
+        const idbEntry = await idbGet('files', fid);
+        if (idbEntry) {
+          idbEntry.name = newName;
+          await idbSet('files', fid, idbEntry);
+        }
+      }
+      fObj.comment = newComment;
+    }
+  }
+  dirty = false;
+  await saveState(true, true);
+  $('#dl').close();
+  page();
+}
+
+function editFileMeta(id) {
+  const c = D.customers[cur];
+  const f = (c && c.files || []).find(x => x.id === id);
+  if (!f) return;
+  modal(`
+    <div style="font-weight:600;color:var(--primary);font-size:18px;margin-bottom:6px;">${f.foto ? 'Foto bearbeiten' : 'Datei bearbeiten'}</div>
+    <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">Zeitstempel: ${e(f.am)}</div>
+    <label>Name / Bezeichnung
+      <input id="ef_name" value="${e(f.name)}" placeholder="Name eingeben">
+    </label>
+    <label>Kommentar / Notiz
+      <textarea id="ef_comment" rows="3" placeholder="Kommentar eingeben...">${e(f.comment || '')}</textarea>
+    </label>
+    <div style="margin-top:14px;">
+      <button type="button" data-ok style="width:100%;" onclick="saveFileMeta('${id}')">Speichern</button>
+    </div>
+  `);
+}
+
+async function saveFileMeta(id) {
+  const c = D.customers[cur];
+  const f = (c && c.files || []).find(x => x.id === id);
+  if (!f) return;
+  const newName = ($('#ef_name').value || '').trim();
+  const newComment = ($('#ef_comment').value || '').trim();
+  if (newName) {
+    f.name = newName;
+    const idbEntry = await idbGet('files', id);
+    if (idbEntry) {
+      idbEntry.name = newName;
+      await idbSet('files', id, idbEntry);
+    }
+  }
+  f.comment = newComment;
+  dirty = false;
+  await saveState(true, true);
+  $('#dl').close();
+  page();
+}
+
+async function up(el, foto) {
+  if (!el || !el.files || !el.files.length) return;
+  try {
+    D.customers[cur].files = D.customers[cur].files || [];
+    const filesArr = Array.from(el.files);
+    const uploadedIds = [];
+    for (const f of filesArr) {
+      const fid = makeId('f');
+      const { buf, type, hash } = await fileToArrayBufferOptimized(f, Boolean(foto));
+      await idbSet('files', fid, {
+        name: f.name || (foto ? 'Foto.jpg' : 'Dokument'),
+        type,
+        hash,
+        buf
+      });
+      D.customers[cur].files.push({
+        id: fid,
+        name: f.name || (foto ? 'Foto.jpg' : 'Dokument'),
+        comment: '',
+        foto: Boolean(foto),
+        am: nowFormatted()
+      });
+      uploadedIds.push(fid);
+    }
+    el.value = '';
+    dirty = false;
+    await saveState(true, true);
+    page();
+    promptUploadCommentsModal(uploadedIds, Boolean(foto));
+  } catch (err) {
+    alert('Fehler beim Speichern der Datei: ' + (err && err.message ? err.message : err));
+  }
+}
+
+async function upTermin(el, terminId) {
+  if (!el || !el.files || !el.files.length) return;
+  try {
+    D.customers[cur].files = D.customers[cur].files || [];
+    const filesArr = Array.from(el.files);
+    const uploadedIds = [];
+    for (const f of filesArr) {
+      const isImage = (f.type || '').startsWith('image/') || new RegExp('\\.(jpg|jpeg|png|gif|webp|heic|heif)$', 'i').test(f.name || '');
+      const fid = makeId('f');
+      const { buf, type, hash } = await fileToArrayBufferOptimized(f, isImage);
+      await idbSet('files', fid, {
+        name: f.name || (isImage ? 'Foto.jpg' : 'Datei'),
+        type,
+        hash,
+        buf
+      });
+      D.customers[cur].files.push({
+        id: fid,
+        name: f.name || (isImage ? 'Foto.jpg' : 'Datei'),
+        comment: '',
+        foto: isImage,
+        am: nowFormatted(),
+        termin_id: terminId
+      });
+      uploadedIds.push(fid);
+    }
+    el.value = '';
+    dirty = false;
+    await saveState(true, true);
+    page();
+    promptUploadCommentsModal(uploadedIds, false);
+  } catch (err) {
+    alert('Fehler beim Speichern der Datei: ' + (err && err.message ? err.message : err));
+  }
+}
+
+async function linkFileTermin(fileId, terminId) {
+  const f = (D.customers[cur].files || []).find(x => x.id === fileId);
+  if (f) {
+    f.termin_id = terminId || '';
+  }
+  await saveState(true, true);
+  page();
+}
+
+async function big(id) {
+  const url = await resolveFileUrl(id);
+  const c = D.customers[cur];
+  const f = (c && c.files || []).find(x => x.id === id);
+  const titleHtml = f ? `<div style="text-align:center;margin-top:10px;">
+    <div style="font-weight:600;color:var(--primary);font-size:15.5px;">${e(f.name)}</div>
+    ${f.comment ? `<div style="font-size:13.5px;color:var(--text-main);margin-top:3px;white-space:pre-wrap;">${e(f.comment)}</div>` : ''}
+    <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">${e(f.am)}</div>
+  </div>` : '';
+  modal(`<img src="${url}" alt="${e(f ? f.name : 'Behandlungsfoto')}">${titleHtml}<div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;"><button type="button" class="l s" onclick="editFileMeta('${id}')">Bearbeiten</button><button type="button" class="danger s" onclick="rm('files','${id}')">Foto löschen</button></div>`);
+}
+
+/* ============================================================
+   9. USER ADMIN
+   ============================================================ */
+async function addUser() {
+  const u = normUser($('#nu_name').value);
+  const pw = $('#nu_pw').value || '';
+  if (!u || pw.length < 4) return alert('Bitte Benutzername und ein Passwort (mind. 4 Zeichen) eingeben.');
+  if (D.users[u]) return alert('Dieser Benutzer existiert bereits.');
+  D.users[u] = await hashPw(pw);
+  const order = getOrderedUsernames();
+  if (!order.includes(u)) {
+    const adminIdx = order.indexOf('admin');
+    if (adminIdx >= 0) order.splice(adminIdx, 0, u);
+    else order.push(u);
+    D.user_order = order;
+  }
+  await saveState(true, true);
+  alert('Benutzer ' + u + ' wurde angelegt.');
+  page();
+}
+
+async function changeUserPw(u) {
+  const pw = prompt('Neues Passwort für Benutzer ' + u + ' eingeben:');
+  if (!pw) return;
+  D.users[u] = await hashPw(pw);
+  await saveState(true, true);
+  alert('Passwort geändert.');
+}
+
+async function deleteUser(u) {
+  if (u === 'admin') return;
+  if (confirm('Möchtest du Benutzer ' + u + ' wirklich löschen?')) {
+    delete D.users[u];
+    if (Array.isArray(D.user_order)) {
+      D.user_order = D.user_order.filter(x => x !== u);
+    }
+    await saveState(true, true);
+    page();
+  }
+}
+
+/* ============================================================
+   10. BACKUP SETTINGS MODAL (Dual: Local + Cloud Folder + Active Cloud File)
+   ============================================================ */
+async function settings() {
+  const b = D.backup || {};
+  const workerUrl = getEffectiveR2Url();
+  const apiToken = getEffectiveR2Token();
+  const stats = await getIncrementalBackupStats();
+
+  modal(`
+    <h2 style="margin:0 0 6px 0;color:var(--primary);font-size:20px;font-weight:500;">Cloudflare R2 & Backup</h2>
+    <p style="font-size:13px;color:var(--text-muted);margin:0 0 8px 0;">
+      Letztes R2-Cloud-Backup: <b>${e(b.last_cloud || 'noch keines')}</b><br>
+      Letztes lokales Backup: <b>${e(b.last_local || 'noch keines')}</b>
+      ${b.last_delta_info ? `<br>Letzter Lauf: <b>${e(b.last_delta_info)}</b>` : ''}
+      ${b.err ? `<br><span style="color:#ad4646;">Hinweis: ${e(b.err)}</span>` : ''}
+    </p>
+    <div class="storage-mini-bar">
+      <span>Medien gesamt: <b>${stats.totalFiles}</b> (${stats.totalMB} MB)</span>
+      <span>•</span>
+      <span>In R2 gesichert: <b>${stats.alreadyBackedUp}</b></span>
+      <span>•</span>
+      <span>Neu: <b>${stats.newFiles}</b></span>
+    </div>
+
+    <div class="backup-box">
+      <div style="font-weight:600;color:var(--primary);margin-bottom:6px;">Schnell-Sync mit Cloudflare R2</div>
+      <label style="margin-top:4px;">Backup-Passwort (auf allen Geräten gleich)
+        <input id="bp" type="password" autocomplete="one-time-code" data-bwignore="true" data-1p-ignore="true" value="${e(b.bpw || 'MirellaBackup2026')}" placeholder="Backup-Passwort" style="margin-top:4px;">
+      </label>
+
+      <div style="margin-top:12px;display:flex;flex-direction:column;gap:9px;">
+        <button type="button" data-ok onclick="enqueueBackgroundBackup({triggerLocal:false,triggerCloud:true,interactive:true,forceFull:false})" style="width:100%;">
+          In Cloudflare R2 sichern
+        </button>
+        <button type="button" class="l" onclick="pullLatestFromR2({silentIfCurrent:false,interactive:true,forceOverwrite:true})" style="width:100%;">
+          Aktuellen Stand aus R2 laden
+        </button>
+      </div>
+
+      <details style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px;">
+        <summary style="cursor:pointer;font-size:13.5px;font-weight:600;color:var(--text-muted);user-select:none;">
+          Erweiterte Optionen & R2-Zugangsdaten
+        </summary>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="l s" onclick="exportFullLocalBackupFile()" style="width:100%;">
+            Gesamt-Datei lokal speichern (.mirella)
+          </button>
+          <button type="button" class="l s" onclick="enqueueBackgroundBackup({triggerLocal:false,triggerCloud:true,interactive:true,forceFull:true})" style="width:100%;">
+            Komplett-Upload in R2 erzwingen
+          </button>
+
+          <label style="margin:6px 0 0 0;">Worker-URL
+            <input id="r2_worker_url" type="url" value="${e(workerUrl)}" placeholder="https://mirella-crm-sync.mirella-aesthetik.workers.dev" style="margin-top:4px;font-size:14px;">
+          </label>
+          <label style="margin:4px 0 0 0;">API-Token
+            <input id="r2_api_token" type="password" autocomplete="one-time-code" data-bwignore="true" data-1p-ignore="true" value="${e(apiToken)}" placeholder="API_TOKEN" style="margin-top:4px;font-size:14px;">
+          </label>
+          <div class="backup-target-actions" style="margin-top:6px;">
+            <button type="button" class="l s" onclick="saveBackupSettingsFromUi(true)">Zugangsdaten speichern</button>
+            <button type="button" class="l s" onclick="testR2Connection()">Verbindung testen</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="backup-box">
+      <div style="font-weight:600;color:var(--primary);margin-bottom:6px;">Lokale Backup-Datei (.mirella) einlesen</div>
+      <label style="margin-top:0;">Backup-Datei wählen
+        <input id="restore_file" type="file" style="margin-top:4px;padding:8px 10px;font-size:14px;">
+      </label>
+      <label style="margin-top:8px;">Passwort des Backups
+        <input id="rp" type="password" autocomplete="one-time-code" data-bwignore="true" data-1p-ignore="true" value="${e(b.bpw || 'MirellaBackup2026')}" placeholder="Passwort für das Backup">
+      </label>
+      <button type="button" class="l" onclick="restore()" style="width:100%;margin-top:10px;">Backup-Datei einlesen</button>
+    </div>
+  `);
+}
+
+async function restore() {
+  const fileEl = $('#restore_file');
+  const pwVal = $('#rp').value || '';
+  if (!fileEl || !fileEl.files || !fileEl.files[0]) {
+    return alert('Bitte zuerst eine Backup-Datei (.mirella) auswählen.');
+  }
+  const pickedName = fileEl.files[0].name || '';
+  if (!confirm('Aktuelle Daten auf diesem Gerät durch dieses Backup ersetzen?')) return;
+  try {
+    const rawText = await fileEl.files[0].text();
+    const okSync = await safeApplyRestoreWithGuard(rawText, pwVal);
+    if (!okSync) return;
+    if (D.backup && pickedName) {
+      D.backup.active_cloud_file = pickedName;
+      D.backup.last_cloud = nowFormatted();
+      await saveState(false, false);
+    }
+    $('#dl').close();
+    alert(`Backup „${pickedName}“ erfolgreich eingelesen.`);
+    navTo('home');
+  } catch (err) {
+    alert(err.message || 'Fehler beim Wiederherstellen.');
+  }
+}
+
+function modal(h) {
+  $('#dl').innerHTML = `<button type="button" class="modal-close-x" title="Schließen" onclick="$('#dl').close()">✕</button>` + h;
+  $('#dl').showModal();
+}
+
+addEventListener('keydown', x => {
+  const t = x.target;
+  if (x.key !== 'Enter' || !(t.tagName === 'INPUT' || x.metaKey)) return;
+  const b = t.closest('dialog,main,.login-card')?.querySelector('[data-ok]');
+  if (b) { x.preventDefault(); b.click(); }
+});
+
+addEventListener('input', x => {
+  if (x.target.closest('main')) dirty = true;
+});
+
+start();
+</script>
+</body>
+</html>
